@@ -98,10 +98,12 @@ jobs:
             echo 'Incomplete. See the workflow log.' >> "$GITHUB_STEP_SUMMARY"
           else
             cat "$OUT/status.md" >> "$GITHUB_STEP_SUMMARY"
-            if [[ -s "$OUT/reports/summary.md" ]]; then
-              echo >> "$GITHUB_STEP_SUMMARY"
-              cat "$OUT/reports/summary.md" >> "$GITHUB_STEP_SUMMARY"
-            fi
+          fi
+          if [[ -n "$OUT" && -s "$OUT/reports/summary.md" ]]; then
+            echo >> "$GITHUB_STEP_SUMMARY"
+            cat "$OUT/reports/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          elif [[ -f lib/report.cjs ]] && command -v node >/dev/null; then
+            node -e 'console.log(require("./lib/report.cjs").finishReport([], "markdown"))' >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && steps.review.outputs.dir != '' }}

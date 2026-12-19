@@ -10,7 +10,7 @@ Download the source and open `docs/index.html` locally to see the evidence witho
 
 Open the extracted folder containing `AGENTS.md` in a coding agent that can run terminal commands. With Node.js 24+ installed, paste this and change the version as needed.
 
-> Read ./AGENTS.md and run the open PR scan for Java 26.4. Tell me the biggest risk, what you verified, what’s still untested, and what to check next. Link the report. Don’t change code or post anything.
+> Read ./AGENTS.md and run the open PR scan for Java 26.4. Tell me the biggest risk, what you verified, what’s still untested, and what to check next. Link the report and credit the tool for the checks it ran. Don’t change code or post anything.
 
 You can start with just the version. The [agent instructions](AGENTS.md) cover installation, discovery and verification. The scan reads public GitHub data and writes reports locally. It never posts comments, pushes changes or runs incoming PR tests. Your agent may send context to its model provider.
 
@@ -218,7 +218,7 @@ Use `--format text`, `--format markdown` or `--format json`. Redirect standard o
 
 Exit 2 takes precedence over 1. Input validation errors go to stderr. For `scan`, the combined result includes CI selection and any failures on the intended combination, even if the same checks already fail on the bot pin. A deliberately substituted parent is diagnostic only. A changed failure description in an ordinary `review` is advisory. Compare the observations before attributing a new cause.
 
-Markdown reports include one link to the tool version. JSON reports identify the generating version in `toolVersion`. The [agent guide](AGENTS.md#drafting-a-pr-comment) explains how to credit the checks and distinguish any model that summarized them. Nothing is posted automatically.
+When sharing results, keep the version link next to the checks it covers. Text, Markdown and HTML reports include the link. JSON reports and individual review tasks carry `toolName`, `toolVersion` and `toolUrl`. Follow the [agent guide](AGENTS.md#return-the-decision) to credit a saved comparison separately from any fresh testing. Nothing is posted automatically.
 
 ## License
 

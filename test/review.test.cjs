@@ -61,6 +61,8 @@ test('the saved vanilla example attributes both regressions to the diagnostic su
   const { name, version, homepage } = require('../package.json')
   const release = homepage + '/tree/v' + version
   assert.equal(r.toolVersion, version)
+  assert.equal(r.toolName, name)
+  assert.equal(r.toolUrl, release)
   assert.equal(summary.split(release).length, 2)
   assert(summary.includes('[' + name + ' v' + version + '](' + release + ')'))
   assert(html.includes('href="' + release + '"'))
@@ -76,6 +78,9 @@ test('the saved vanilla example attributes both regressions to the diagnostic su
   }
   assert.deepEqual(r.tasks.map(q => q.check), ['Empty main-hand swing', 'Water potion shift-click'])
   for (const task of r.tasks) {
+    assert.equal(task.toolVersion, version)
+    assert.equal(task.toolName, name)
+    assert.equal(task.toolUrl, release)
     const [o] = task.observations
     assert.equal(o.case, diagnostic.case)
     assert.equal(o.base.status, 'pass')

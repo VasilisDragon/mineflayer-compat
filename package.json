@@ -1,6 +1,6 @@
 {
   "name": "mineflayer-compat",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Compare Minecraft Java data and Mineflayer behavior across repository revisions.",
   "homepage": "https://github.com/VasilisDragon/mineflayer-compat",
   "repository": {

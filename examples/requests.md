@@ -4,7 +4,7 @@
 
 Open the tool folder in your coding agent. For an active, linked update, the release is enough to start.
 
-> Read ./AGENTS.md and run the open PR scan for Java 26.4. Tell me the biggest risk, what you verified, what’s still untested, and what to check next. Link the report. Don’t change code or post anything.
+> Read ./AGENTS.md and run the open PR scan for Java 26.4. Tell me the biggest risk, what you verified, what’s still untested, and what to check next. Link the report and credit the tool for the checks it ran. Don’t change code or post anything.
 
 The [agent instructions](../AGENTS.md) take it from there. The same run works in a terminal with Node 24+ after installing the locked dependencies.
 
@@ -149,7 +149,7 @@ This command reads saved JSON. It trusts the release and grep labels you supply.
 
 ## What a useful answer looks like
 
-> The bot’s pinned setup and loader #476 with its intended data #1359 both passed 13/13 in the saved vanilla 26.4 runs. Only the deliberate swap to parent #1358 failed. The client showed a bottle in slot 9 while the server kept it in slot 0, and a main-hand swing appeared as off-hand. These captures cover one bot and protocol revision.
+> [mineflayer-compat v1.0.1](https://github.com/VasilisDragon/mineflayer-compat/tree/v1.0.1) compared the saved vanilla 26.4 runs. The bot’s pinned setup and loader #476 with its intended data #1359 both passed 13/13. Only the deliberate swap to parent #1358 failed. The client showed a bottle in slot 9 while the server kept it in slot 0, and a main-hand swing appeared as off-hand. These captures cover one bot and protocol revision.
 
 If asked for a PR draft, follow the [credit and disclosure guidance](../AGENTS.md#drafting-a-pr-comment). Keep the draft private until the user authorizes posting.
 

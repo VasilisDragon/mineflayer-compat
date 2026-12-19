@@ -135,5 +135,12 @@ test('vendored baseline and proposed data use the same probes, with the parent o
   assert.deepEqual(report.results[0].base.sources, JSON.parse(await readFile(join(out, 'bot-pin.json'), 'utf8')).sources)
   assert.ok(report.results[0].base.sources['Data 1'].endsWith('/minecraft-data'))
   assert.equal(result.selection.exitCode, 0)
+  const { name, version, homepage } = require('../package.json')
+  for (const file of ['scan.json', 'selection.json', 'plan/plan.json', 'bot-pin.json', 'intended.json', 'parent-control.json']) {
+    const saved = JSON.parse(await readFile(join(out, file), 'utf8'))
+    assert.equal(saved.toolName, name)
+    assert.equal(saved.toolVersion, version)
+    assert.equal(saved.toolUrl, homepage + '/tree/v' + version)
+  }
   assert.ok(!JSON.stringify(JSON.parse(await readFile(join(out, 'scan.json'), 'utf8'))).includes(dir))
 })

@@ -9,7 +9,7 @@ const { tmpdir } = require('node:os')
 const { main } = require('../lib/cli.cjs')
 const { listedVersions, run } = require('../lib/runner.cjs')
 const { reportFor } = require('../lib/report.cjs')
-const { versions } = require('../lib/versions.cjs')
+const { versions, liveVersions } = require('../lib/versions.cjs')
 
 const checkout = dirname(require.resolve('mineflayer/package.json'))
 
@@ -46,6 +46,7 @@ test('checkout comparison keeps pre-existing failures visible and selects only r
   assert.equal((await compare(checkout, checkout, '--version', '26.4')).code, 2)
   assert.equal((await compare('4263', checkout)).code, 2)
   assert.equal((await compare(checkout, checkout, '--version', '26.2')).code, 2)
+  assert.match((await compare(checkout, checkout, '--version', '1.20.4')).error, /live --speed-only/)
 })
 
 test('only the declared list can supply the exported testedVersions', () => {
@@ -113,7 +114,7 @@ function liveReport (suite, version = '26.4') {
     version,
     suite,
     sources: {
-      'Vanilla server SHA-1': versions.get(version).sha1,
+      'Vanilla server SHA-1': liveVersions.get(version).sha1,
       ...(suite && { 'Live consumers': 'installed versions' }),
       Mineflayer: 'bot A',
       'minecraft-data': 'data A',
@@ -220,5 +221,43 @@ test('a split data import is visible in live comparisons without deciding the ve
   const forced = capture('minecraft-protocol', dir)
   for (const consumer of ['Mineflayer', 'minecraft-protocol', 'prismarine-registry']) {
     assert.equal(forced.sources['minecraft-data for ' + consumer], alias)
+  }
+})
+
+test('speed suites require exact complete coverage and matching suites', async t => {
+  const diff = saved(t)
+  const speedNames = require('../lib/live-speed.cjs').checkNames
+  for (const version of ['1.20.4', '1.20.6', '1.21.1', '26.2', '1.21.4', '26.4']) {
+    const speed = liveReport('vanilla-v3', version)
+    speed.suite = 'vanilla-speed-v1'
+    speed.sources['Physics entry SHA-256'] = 'b'.repeat(64)
+    speed.rows[0].checks = speedNames.map(name => ({ name, status: 'pass', detail: 'control' }))
+    assert.equal((await diff(speed, speed)).code, 0)
+    const missing = structuredClone(speed)
+    missing.rows[0].checks.pop()
+    assert.equal((await diff(missing, missing)).code, 2)
+    const crashed = structuredClone(speed)
+    crashed.rows[0].checks = [{ name: 'Live setup', status: 'error', detail: 'entities.js failed on join' }]
+    const incomplete = await diff(crashed, speed)
+    assert.equal(incomplete.code, 2)
+    const parsed = JSON.parse(incomplete.output).results[0]
+    assert.equal(parsed.suite, speed.suite)
+    assert.equal(parsed.candidate.counts.pass, 7)
+    assert.equal(parsed.checks[0].base.detail, 'entities.js failed on join')
+    delete crashed.sources['Physics entry SHA-256']
+    assert.match((await diff(crashed, crashed)).error, /Missing source information/)
+    const full = liveReport('vanilla-v3', version)
+    full.suite = 'vanilla-v4'
+    full.sources = speed.sources
+    full.rows[0].checks.push(...speed.rows[0].checks)
+    if (!['1.21.4', '26.4'].includes(version)) {
+      assert.equal((await diff(full, full)).code, 2)
+      continue
+    }
+    assert.equal((await diff(full, full)).code, 0)
+    assert.equal((await diff(speed, full)).code, 2)
+    const truncated = structuredClone(full)
+    truncated.rows[0].checks.shift()
+    assert.equal((await diff(truncated, truncated)).code, 2)
   }
 })

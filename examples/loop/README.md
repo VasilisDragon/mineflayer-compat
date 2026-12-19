@@ -57,6 +57,7 @@ Save a plan like this as `plan.json`. Input paths resolve from the plan file. Su
 Run `npm run loop -- --plan plan.json --out ../review-run`. After editing, run `npm run verify -- --plan plan.json --out ../review-run`.
 
 - `check` exercises synthetic packets and pinned consumers. `live` starts a fresh local vanilla world for each run. Use installations with their dependencies inside the source tree for live runs.
+- For [movement attributes and speed](../../README.md#verify-on-vanilla) alone, set `"speedOnly": true` on a live case and its matching guard. The normal live suite also includes those checks.
 - `guard` cases catch regressions during replay without creating jobs for existing failures. `base` names a guard with the same version and mode. A case without a base sends all its failures for investigation.
 - `useLoader` selects the local override. Otherwise the bot's installed data is used. Keep hoisted dependencies fixed between captures. Regenerate `loader/data.js` in the job after changing its data. Verification repeats generation and compares the files.
 

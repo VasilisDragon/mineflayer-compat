@@ -27,6 +27,7 @@ test('missing live inputs identify the flag without leaking a local path', () =>
     '--server-jar', join(mc, 'server.jar'), '--eula-file', join(mc, 'absent.txt')])
   assert.equal(report.exitCode, 2)
   assert.match(report.rows[0].checks[0].detail, /--eula-file/)
+  assert.equal(report.suite, 'vanilla-v4')
 })
 
 test('a single demo limits the report to its own version', () => {

@@ -115,3 +115,15 @@ test('empty or skipped results and setup errors never report success', async () 
   assert.match(stderr, /Cannot read/)
   assert.doesNotMatch(stderr, /private/)
 })
+
+test('live-only versions accept boolean speed-only without expanding synthetic support', async () => {
+  for (const version of ['1.20.4', '1.20.6', '1.21.1', '26.2']) {
+    const args = ['live', '--version', version, '--mineflayer', './bot', '--server-jar', './server.jar', '--eula-file', './eula.txt']
+    assert.match((await invoke(args)).stderr, /--speed-only/)
+    const result = await invoke([...args, '--speed-only'])
+    assert.equal(result.code, 0, result.stderr)
+    assert.equal(result.opts.speedOnly, true)
+    assert.equal((await invoke([...args, '--speed-only', '--speed-only'])).code, 2)
+    assert.equal((await invoke(['check', '--version', version, '--installed', './bot'])).code, 2)
+  }
+})

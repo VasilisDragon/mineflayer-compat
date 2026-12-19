@@ -63,6 +63,10 @@ Start in the folder containing `AGENTS.md`. A version scan looks for related PRs
 
 > Read ./AGENTS.md. Compare current.json with proposed.json for Java 26.4. Which checks regressed, which improved, and what should I check next? Report only.
 
+**I want to check movement speed on vanilla.** Supply two trusted local installations, the matching server jar and a file recording your existing EULA acceptance.
+
+> Read ./AGENTS.md. Run live --speed-only on Java 1.20.4 with ./before and ./after, using ./server.jar and ./eula.txt. Save both JSON reports and compare them. Did both bots join? Did the server and the bot agree on walking, Speed V and sprint? Keep it local and report only.
+
 **I want a patch after reviewing the results.**
 
 > Take just the main-hand regression. Reproduce it in an isolated job using the trusted local plan I supplied. Prepare a focused fix, rerun the entire plan and show me the diff, before and after results, and any remaining failures. Keep it private.
@@ -149,7 +153,7 @@ This command reads saved JSON. It trusts the release and grep labels you supply.
 
 ## What a useful answer looks like
 
-> [mineflayer-compat v1.0.1](https://github.com/VasilisDragon/mineflayer-compat/tree/v1.0.1) compared the saved vanilla 26.4 runs. The bot’s pinned setup and loader #476 with its intended data #1359 both passed 13/13. Only the deliberate swap to parent #1358 failed. The client showed a bottle in slot 9 while the server kept it in slot 0, and a main-hand swing appeared as off-hand. These captures cover one bot and protocol revision.
+> [mineflayer-compat v1.1.0](https://github.com/VasilisDragon/mineflayer-compat/tree/v1.1.0) compared the saved vanilla 26.4 runs. The bot’s pinned setup and loader #476 with its intended data #1359 both passed 13/13. Only the deliberate swap to parent #1358 failed. The client showed a bottle in slot 9 while the server kept it in slot 0, and a main-hand swing appeared as off-hand. These captures cover one bot and protocol revision.
 
 If asked for a PR draft, follow the [credit and disclosure guidance](../AGENTS.md#drafting-a-pr-comment). Keep the draft private until the user authorizes posting.
 

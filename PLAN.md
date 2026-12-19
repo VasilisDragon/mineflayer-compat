@@ -6,7 +6,7 @@
 
 1. Select a trusted checkout or supply repository revisions for the offline checks. Keep the source hashes with the result.
 2. Exercise the loader, registry, data consumers, packet codecs and bot listeners. The offline demo uses known inputs and synthetic packets.
-3. For live verification, supply a trusted local installation and vanilla jar. A second client observes the actor. Server inventory counts and world changes provide independent evidence.
+3. For live verification, supply a trusted local installation and vanilla jar. The full suite uses a second client to observe the actor. The focused speed suite compares one bot's first step with the server's speed attribute.
 4. Compare equivalent runs by check name. Keep existing failures visible and flag incomplete runs. Inspect the live data loaded by each consumer before assigning a cause.
 5. Run [a review](examples/automation.md) to generate an offline report and export only the tasks that need investigation. An [optional manual workflow](examples/actions/README.md) compares two data revisions outside the upstream repositories.
 6. Use the [local verification loop](examples/loop/README.md) to try edits in separate workspaces. Replay each patch and then compatible combinations. Inspect the remaining failures and decide whether any change should go upstream.

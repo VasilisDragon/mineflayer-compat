@@ -42,6 +42,29 @@ function workspace (t) {
   return { out, save, review }
 }
 
+test('a failed live join keeps one actionable task, both sources and the speed-only retry', async t => {
+  const { review, save } = workspace(t)
+  const report = json(pinned)
+  report.suite = 'vanilla-speed-v1'
+  report.sources['Physics entry SHA-256'] = 'a'.repeat(64)
+  report.rows[0].checks = [{ name: 'Live setup', status: 'error', detail: 'Join failed' }]
+  const crashed = save('crashed.json', reportFor(report))
+  report.rows[0].checks = require('../lib/live-speed.cjs').checkNames.map(name => ({ name, status: 'pass', detail: 'control' }))
+  const passed = save('passed.json', reportFor(report))
+  for (const [base, candidate] of [[crashed, passed], [passed, crashed]]) {
+    const r = await review('--base', base, '--candidate', candidate)
+    assert.equal(r.exitCode, 2)
+    assert.equal(r.tasks.length, 1)
+    assert.equal(r.tasks[0].check, 'Live setup')
+    const [obs] = r.tasks[0].observations
+    assert.equal(obs.blocked.length, 7)
+    for (const side of ['base', 'candidate']) {
+      assert.deepEqual(obs.sources[side], report.sources)
+      assert.ok(obs.captureArgs[side].includes('--speed-only'))
+    }
+  }
+})
+
 test('the saved vanilla example attributes both regressions to the diagnostic substitution', async t => {
   const { review, out } = workspace(t)
   const r = await review('--matrix', join(__dirname, '../examples/review.json'))

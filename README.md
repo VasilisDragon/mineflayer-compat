@@ -72,7 +72,7 @@ Open **`reports/demo/index.html`**. Expect exit 1 for the deliberate control bel
 | Loader #476 and its intended data #1359 | 13/13 | All tested behavior matched the baseline |
 | Loader #476 with parent #1358 deliberately substituted | 11/13 | A main-hand swing appeared as off-hand. The client showed the potion in slot 9 while the server kept it in slot 0. |
 
-Only the substituted combination generated tasks. [Inspect all three revisions and observations](examples/README.md#a-version-update-example).
+Only the substituted combination generated tasks. These saved runs predate the seven speed checks. [Inspect all three revisions and observations](examples/README.md#a-version-update-example).
 
 For your own installed Mineflayer checkout or two installed branches, run one of these commands from this project.
 
@@ -171,7 +171,7 @@ The checker parses the listener registration and replays only recognized excerpt
 
 ## Verify on vanilla
 
-Supply Java 21 for the 1.21 releases or Java 25 for the 26.x releases, your matching unmodified server jar and a file recording your existing EULA acceptance. The runner checks the server digest, creates a temporary loopback-only world and shuts it down after testing. Use only trusted local packages with their dependencies installed. Live mode executes them.
+Supply Java 21 for the 1.20 and 1.21 releases or Java 25 for the 26.x releases, your matching unmodified server jar and a file recording your existing EULA acceptance. The runner checks the server digest, creates a temporary loopback-only world and shuts it down after testing. Use only trusted local packages with their dependencies installed. Live mode executes them.
 
 ```sh
 node bin/mineflayer-compat.cjs live --version 1.21.8 --mineflayer ./node_modules/mineflayer --server-jar ./server-1.21.8.jar --eula-file ./eula.txt
@@ -179,13 +179,25 @@ node bin/mineflayer-compat.cjs live --version 1.21.8 --mineflayer ./node_modules
 
 Use `--java` to select a Java executable. For 26.4, point `--mineflayer` at a trusted build with 26.4 support and use its matching jar. Optional `--minecraft-data` in live mode points to a **built node-minecraft-data package**. In check mode the same flag selects the raw minecraft-data repository.
 
-Two bots join a fresh flat world. After both track each other, the live suite checks the following behaviors.
+For just the seven movement attribute and speed checks, run one bot with `--speed-only`. This also supports 1.20.4, 1.20.6, 1.21.1 and 26.2 when the installed client supports that version.
+
+```sh
+node bin/mineflayer-compat.cjs live --speed-only --version 1.20.4 --mineflayer ./node_modules/mineflayer --server-jar ./server-1.20.4.jar --eula-file ./eula.txt --format json > speed.json
+```
+
+Save the two runs as `before.json` and `after.json`. Compare matching suites with `node bin/mineflayer-compat.cjs review --base before.json --candidate after.json --out reports/speed`. A crash on join leaves the comparison incomplete. Check the recorded error before interpreting any movement results.
+
+For a sprint failure, compare the server value with the target first. If vanilla stayed at walking speed, check the outgoing sprint action. If vanilla applied the boost, check the client's first step for an extra multiplier. The offline scan cannot measure either behavior.
+
+The full live suite starts two bots in a fresh flat world and checks the following behaviors.
 
 | Check | Evidence |
 |---|---|
 | Chunk loading | Both bots read bedrock and dirt under the player, then see vanilla place and remove a glass block overhead. This covers the spawn area. |
 | Swings | An observer compares the actor's empty-hand swing packets to Mineflayer events. Both hands run through 26.1. On 26.4 vanilla chooses the hand for an empty punch, so only the main hand is checked. |
 | Movement | One bot walks forward. Vanilla must record more than one block of travel, the observer must emit `entityMoved` for that bot and both final positions must agree with vanilla within 0.03 blocks. |
+| Movement attribute | Check where the decoded speed property (`name` or `key`) is stored. Catch missing values and an accidental `undefined` key. |
+| Ground speed | From rest on stone, compare the bot's first forward tick with 0.98 times vanilla's reported speed. Try base speeds 0.1, 0.2 and 0.05, Speed V, sprint and the return to walking. Verify the received modifier IDs, amounts and operations. |
 | Entity metadata | Vanilla adds and removes glowing. The observer checks the actor's flags in the packet, `entityUpdate` and the tracked entity. |
 | Sneak controls | The actor holds and releases sneak. The observer checks for both flag changes and the matching crouch events. |
 | Chest open and close | The actor opens and closes a single chest while holding dirt. The other bot must see its lid open and close. Repeated viewer counts represent one state. |
@@ -198,7 +210,7 @@ Two bots join a fresh flat world. After both track each other, the live suite ch
 
 The actor aims before the immediate tests. Turning after pressing sneak can give a deferred input packet time to arrive. Chest results show client write order alongside the outcome. A chest opening with the item still in hand is a placement failure even when sustained sneak works.
 
-The live JSON includes the suite identifier `vanilla-v3`, installed consumer versions and a combined digest of the named Mineflayer plugins. These fingerprints describe selected inputs. Keep the repository revisions alongside the report to reproduce the whole installation.
+The live JSON identifies the suite (`vanilla-v4` or `vanilla-speed-v1`), installed consumer versions, the physics entry file and the named Mineflayer plugins. Keep the repository revisions alongside the report to reproduce the installation. Older reports still compare within the same suite.
 
 ### Check which data each package loaded
 

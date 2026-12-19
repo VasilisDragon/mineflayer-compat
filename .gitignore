@@ -1,0 +1,7 @@
+node_modules/
+*.tgz
+reports/
+.env
+*.log
+*.jar
+eula.txt

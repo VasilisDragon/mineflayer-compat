@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Mineflayer compatibility · Saved vanilla 26.4 results</title>
+<style>
+:root{--ink:#102b31;--muted:#4a6169;--border:#d2dedb;--green:#006d50;--red:#a03722;--paper:#f4f7f4;--mono:Consolas,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#103135;color:#f6fff9}
+.wrap{max-width:1080px;width:92%;margin:auto}
+.brand,.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{padding:19px 0;font:600 17px var(--mono);letter-spacing:-.4px}
+.brand svg{width:30px;height:30px}
+.brand a{color:inherit;text-decoration:none}
+.brand a:hover{text-decoration:underline}
+.brand small{margin-left:auto;color:#a2d9c2;font:12px var(--mono)}
+main{padding:32px 0 70px}
+button{font:inherit;color:inherit;background:white;border:1px solid #b5c8c3;border-radius:7px;cursor:pointer;padding:6px 10px;font-size:14px}
+button:hover{background:#e4efe8}
+:focus-visible{outline:3px solid #127cbb;outline-offset:4px}
+.label,thead th{font:600 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:1.1px}
+.label,a{color:var(--green)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,4.25vw,50px);line-height:1.08;letter-spacing:-.045em;margin-top:10px}
+h2{font-size:22px;letter-spacing:-.6px}
+p{max-width:910px;color:var(--muted);margin:13px 0;overflow-wrap:anywhere}
+.lede{font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
+article,details,.sheet{background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+article{padding:18px 22px;min-width:0;border-top:4px solid #09875f}
+article.bad{border-top-color:#d86146}
+article a{font-size:14px;text-underline-offset:3px}
+article p{font:600 15px/1.5 var(--mono);margin:4px 0}
+.stats{display:flex;align-items:baseline;gap:10px;color:var(--muted);margin:8px 0 14px}
+.big{font:600 clamp(26px,3vw,35px) var(--mono);letter-spacing:-2px;color:var(--green)}
+.bad .big{color:var(--red)}
+.sub{margin:28px 0 10px;justify-content:space-between}
+table{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
+td,th{text-align:left;border-bottom:1px solid #e1e9e7;padding:11px 18px;vertical-align:top;overflow-wrap:anywhere}
+thead th{color:#4f6464;background:#eaf0ec}
+tbody th{font-weight:600}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:none}
+td small{display:block;line-height:1.45;margin-top:4px;color:var(--muted);font-size:13px}
+td strong{border-radius:4px;font:600 12px var(--mono);padding:3px 6px}
+.ok{background:#e1f6eb;color:var(--green)}
+.fail{background:#fce9e1;color:var(--red)}
+details{margin:18px 0;font-size:15px}
+summary{cursor:pointer;padding:14px 18px;font-weight:600}
+summary:hover{color:var(--green)}
+details p{margin:0 18px 14px}
+code{font-family:var(--mono)}
+@media(max-width:800px){
+  main{padding:22px 0}.brand{font-size:15px}.brand small{font-size:11px}
+  .grid{grid-template-columns:1fr;gap:10px;margin:18px 0}
+  article{padding:12px 16px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 8px}
+  article p{font-size:13px}.stats{grid-area:1/2;margin:0;justify-content:end}.stats small{display:none}article a{text-align:right}
+  .lede{font-size:16px}h2{font-size:19px}
+  table,tbody,tr,th,td{display:block}
+  thead{display:none}
+  tbody th{background:#eaf0ec}
+  td::before{content:attr(data-run);margin-right:10px;font-weight:600}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap brand">
+<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#95e1bf" d="M0 0h14v14H0zM18 18h14v14H18z"/><path fill="#4ab092" d="M18 0h14v14H18zM0 18h14v14H0z"/><path d="m4 15 8 8L28 7" fill="none" stroke="#102f32" stroke-width="4"/></svg>
+<a href="https://github.com/VasilisDragon/mineflayer-compat/tree/v1.0.0">mineflayer-compat v1.0.0</a>
+<small>SAVED VANILLA RUNS</small>
+</div></header>
+<main class="wrap">
+<div class="label">Java Edition 26.4 · Mineflayer #4263</div>
+<h1>Loader #476 passed with data #1359</h1>
+<p class="lede">Only the control failed. We kept loader #476 and deliberately swapped #1359 for its parent, #1358. The bot read a main-hand swing as off-hand and showed a potion in slot 9 while vanilla kept it in slot 0.</p>
+<noscript>Enable JavaScript to inspect and download the three saved runs offline.</noscript>
+<section class="grid" id="runs" aria-label="Saved runs"></section>
+<div class="sub flex">
+  <h2 id="heading" aria-live="polite">Where runs differed</h2>
+  <button id="show" aria-controls="checks" aria-expanded="false">Show all checks</button>
+</div>
+<div class="sheet">
+  <table aria-labelledby="heading">
+    <thead><tr id="columns"><th scope="col">Check</th></tr></thead>
+    <tbody id="checks"></tbody>
+  </table>
+</div>
+<details>
+  <summary>Source fingerprints and test scope</summary>
+  <p>All three saved runs used Mineflayer #4263 at <code>9257eb2</code> and minecraft-protocol at <code>28a372c</code> on protocol 778. The vanilla-v3 suite checked only the main hand for empty swings on 26.4.</p>
+  <p>The pinned installation used loader <code>e8c58c8</code> with bundled data #1359 (<code>a2dc0ae</code>). Both overrides used loader #476 (<code>178cb46</code>), regenerated with either its intended data #1359 or the substituted parent #1358 (<code>0ef6b67</code>).</p>
+  <p>Vanilla server SHA-1 <code id="jar"></code></p>
+  <p>Each JSON download contains the recorded observations and source fingerprints for that run. This viewer works offline and never starts a server.</p>
+</details>
+</main>
+<script type="application/json" id="data">
+{
+  "pinned-26.4.json": {"version":"26.4","mode":"live","suite":"vanilla-v3","sources":{"Vanilla server SHA-1":"61082a6d523bb729ae1e775a0c3c74bdee576c27","Mineflayer":"4.39.0 · blocks, entities, physics, inventory, block_actions, chest, simple_inventory, generic_place, place_block SHA-256 864bcdad7cbaf98b3735e8fdebb3de2aa8586035bfd0f0ee70b00c4571c581bc","Live consumers":"block@1.23.0, chunk@1.41.0, world@3.7.0, entity@2.6.0, physics@1.11.1, item@1.18.0, windows@2.10.0, registry@1.12.0","minecraft-protocol":"1.68.0","minecraft-data":"3.119.0+multiplexor.26.4","Protocol and registries SHA-256":"50ebc699dcdefb3fce6ce920bb8050ff3204f71ced4cf91ba253e3203c3f4a86","minecraft-data for Mineflayer":"3.119.0+multiplexor.26.4 · sneakUsesEntityAction=false · entity_action.actionId=mapper · protocol SHA-256 078118259cb2","minecraft-data for minecraft-protocol":"3.119.0+multiplexor.26.4 · sneakUsesEntityAction=false · entity_action.actionId=mapper · protocol SHA-256 078118259cb2","minecraft-data for prismarine-registry":"3.119.0+multiplexor.26.4 · sneakUsesEntityAction=false · entity_action.actionId=mapper · protocol SHA-256 078118259cb2"},"rows":[{"name":"Local vanilla","checks":[{"name":"Spawn and tracking","status":"pass","detail":"Actor and observer joined on protocol 778"},{"name":"Chunk loading","status":"pass","detail":"Both bots read bedrock and two dirt layers and saw air → glass → air overhead"},{"name":"Empty main-hand swing","status":"pass","detail":"swing_animation 0 (7c01000106) → entitySwingArm(main_hand)"},{"name":"Movement","status":"pass","detail":"Vanilla travel 2.15 blocks, actor error 0.000, observer error 0.000, entityMoved true"},{"name":"Entity metadata","status":"pass","detail":"shared_flags 64 → 0, glowing on and off"},{"name":"Sneak controls","status":"pass","detail":"shared_flags 2 → 0, entityCrouch(true), entityUncrouch(false)"},{"name":"Chest open and close","status":"pass","detail":"block_place, minecraft:generic_9x3, lid 1 → 0, vanilla dirt 4 → 4"},{"name":"Immediate sneak placement","status":"pass","detail":"player_input(shift) → block_place, above chest dirt / dirt, vanilla dirt 4 → 3"},{"name":"Held sneak placement","status":"pass","detail":"player_input(shift) → block_place, above chest dirt / dirt, vanilla dirt 3 → 2"},{"name":"Chest transfer and reopen","status":"pass","detail":"Fresh chest windows showed 2 then 0 dirt, vanilla confirmed 4 on the player"},{"name":"Equip and place","status":"pass","detail":"Both bots saw stone placed after switching slots 0 → 2. Client and vanilla kept dirt ×3 and reduced stone ×2 → ×1"},{"name":"Inventory synchronization","status":"pass","detail":"Client slot 37 and vanilla slot 1 agreed on stone ×3 → ×5 → empty"},{"name":"Water potion shift-click","status":"pass","detail":"client slot 9, vanilla slot 9 (expected 9)"}]}],"counts":{"pass":13,"fail":0,"skip":0,"error":0},"exitCode":0},
+  "loader-476-data-1359-26.4.json": {"version":"26.4","mode":"live","suite":"vanilla-v3","sources":{"Vanilla server SHA-1":"61082a6d523bb729ae1e775a0c3c74bdee576c27","Mineflayer":"4.39.0 · blocks, entities, physics, inventory, block_actions, chest, simple_inventory, generic_place, place_block SHA-256 864bcdad7cbaf98b3735e8fdebb3de2aa8586035bfd0f0ee70b00c4571c581bc","Live consumers":"block@1.23.0, chunk@1.41.0, world@3.7.0, entity@2.6.0, physics@1.11.1, item@1.18.0, windows@2.10.0, registry@1.12.0","minecraft-protocol":"1.68.0","minecraft-data":"local override","Protocol and registries SHA-256":"50ebc699dcdefb3fce6ce920bb8050ff3204f71ced4cf91ba253e3203c3f4a86","minecraft-data for Mineflayer":"unversioned · sneakUsesEntityAction=false · entity_action.actionId=mapper · protocol SHA-256 078118259cb2","minecraft-data for minecraft-protocol":"unversioned · sneakUsesEntityAction=false · entity_action.actionId=mapper · protocol SHA-256 078118259cb2","minecraft-data for prismarine-registry":"unversioned · sneakUsesEntityAction=false · entity_action.actionId=mapper · protocol SHA-256 078118259cb2"},"rows":[{"name":"Local vanilla","checks":[{"name":"Spawn and tracking","status":"pass","detail":"Actor and observer joined on protocol 778"},{"name":"Chunk loading","status":"pass","detail":"Both bots read bedrock and two dirt layers and saw air → glass → air overhead"},{"name":"Empty main-hand swing","status":"pass","detail":"swing_animation 0 (7c01000106) → entitySwingArm(main_hand)"},{"name":"Movement","status":"pass","detail":"Vanilla travel 2.15 blocks, actor error 0.000, observer error 0.000, entityMoved true"},{"name":"Entity metadata","status":"pass","detail":"shared_flags 64 → 0, glowing on and off"},{"name":"Sneak controls","status":"pass","detail":"shared_flags 2 → 0, entityCrouch(true), entityUncrouch(false)"},{"name":"Chest open and close","status":"pass","detail":"block_place, minecraft:generic_9x3, lid 1 → 0, vanilla dirt 4 → 4"},{"name":"Immediate sneak placement","status":"pass","detail":"player_input(shift) → block_place, above chest dirt / dirt, vanilla dirt 4 → 3"},{"name":"Held sneak placement","status":"pass","detail":"player_input(shift) → block_place, above chest dirt / dirt, vanilla dirt 3 → 2"},{"name":"Chest transfer and reopen","status":"pass","detail":"Fresh chest windows showed 2 then 0 dirt, vanilla confirmed 4 on the player"},{"name":"Equip and place","status":"pass","detail":"Both bots saw stone placed after switching slots 0 → 2. Client and vanilla kept dirt ×3 and reduced stone ×2 → ×1"},{"name":"Inventory synchronization","status":"pass","detail":"Client slot 37 and vanilla slot 1 agreed on stone ×3 → ×5 → empty"},{"name":"Water potion shift-click","status":"pass","detail":"client slot 9, vanilla slot 9 (expected 9)"}]}],"counts":{"pass":13,"fail":0,"skip":0,"error":0},"exitCode":0},
+  "loader-476-parent-1358-26.4.json": {"version":"26.4","mode":"live","suite":"vanilla-v3","sources":{"Vanilla server SHA-1":"61082a6d523bb729ae1e775a0c3c74bdee576c27","Mineflayer":"4.39.0 · blocks, entities, physics, inventory, block_actions, chest, simple_inventory, generic_place, place_block SHA-256 864bcdad7cbaf98b3735e8fdebb3de2aa8586035bfd0f0ee70b00c4571c581bc","Live consumers":"block@1.23.0, chunk@1.41.0, world@3.7.0, entity@2.6.0, physics@1.11.1, item@1.18.0, windows@2.10.0, registry@1.12.0","minecraft-protocol":"1.68.0","minecraft-data":"local override","Protocol and registries SHA-256":"5c7804e331998487efcd8e9a30e6deeccc4583382ec2be9611d9558a45fbabc8","minecraft-data for Mineflayer":"unversioned · sneakUsesEntityAction=false · entity_action.actionId=mapper · protocol SHA-256 2f8eebd651c4","minecraft-data for minecraft-protocol":"unversioned · sneakUsesEntityAction=false · entity_action.actionId=mapper · protocol SHA-256 2f8eebd651c4","minecraft-data for prismarine-registry":"unversioned · sneakUsesEntityAction=false · entity_action.actionId=mapper · protocol SHA-256 2f8eebd651c4"},"rows":[{"name":"Local vanilla","checks":[{"name":"Spawn and tracking","status":"pass","detail":"Actor and observer joined on protocol 778"},{"name":"Chunk loading","status":"pass","detail":"Both bots read bedrock and two dirt layers and saw air → glass → air overhead"},{"name":"Empty main-hand swing","status":"fail","detail":"swing_animation main_hand (7c01000106) → entitySwingArm(off_hand), expected entitySwingArm(main_hand)"},{"name":"Movement","status":"pass","detail":"Vanilla travel 2.15 blocks, actor error 0.000, observer error 0.000, entityMoved true"},{"name":"Entity metadata","status":"pass","detail":"shared_flags 64 → 0, glowing on and off"},{"name":"Sneak controls","status":"pass","detail":"shared_flags 2 → 0, entityCrouch(true), entityUncrouch(false)"},{"name":"Chest open and close","status":"pass","detail":"block_place, minecraft:generic_9x3, lid 1 → 0, vanilla dirt 4 → 4"},{"name":"Immediate sneak placement","status":"pass","detail":"player_input(shift) → block_place, above chest dirt / dirt, vanilla dirt 4 → 3"},{"name":"Held sneak placement","status":"pass","detail":"player_input(shift) → block_place, above chest dirt / dirt, vanilla dirt 3 → 2"},{"name":"Chest transfer and reopen","status":"pass","detail":"Fresh chest windows showed 2 then 0 dirt, vanilla confirmed 4 on the player"},{"name":"Equip and place","status":"pass","detail":"Both bots saw stone placed after switching slots 0 → 2. Client and vanilla kept dirt ×3 and reduced stone ×2 → ×1"},{"name":"Inventory synchronization","status":"pass","detail":"Client slot 37 and vanilla slot 1 agreed on stone ×3 → ×5 → empty"},{"name":"Water potion shift-click","status":"fail","detail":"Cannot read properties of undefined (reading 'minecraft:potion'), client slot 9, vanilla slot 0 (expected 9)"}]}],"counts":{"pass":11,"fail":2,"skip":0,"error":0},"exitCode":1}
+}
+</script>
+<script>
+const $ = id => document.getElementById(id)
+const data = JSON.parse($('data').textContent)
+const runs = [
+  { label: 'Pinned installation', pair: 'e8c58c8 + #1359', file: 'pinned-26.4.json' },
+  { label: 'Intended pair', pair: '#476 + #1359', file: 'loader-476-data-1359-26.4.json' },
+  { label: 'Parent control', pair: '#476 + #1358', file: 'loader-476-parent-1358-26.4.json' }
+]
+const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+for (const { label, pair, file } of runs) {
+  const run = data[file]
+  const json = encodeURIComponent(JSON.stringify(run, null, 2) + '\n')
+  $('runs').insertAdjacentHTML('beforeend', `
+    <article class="${run.counts.fail ? 'bad' : ''}">
+      <h2>${label}</h2><p>${pair}</p>
+      <div class="stats"><span class="big">${run.counts.pass}/${run.rows[0].checks.length}</span><small>checks passed</small></div>
+      <a href="data:application/json;charset=utf-8,${json}" download="${file}" aria-label="Download ${label} JSON">Download JSON ↓</a>
+    </article>`)
+  $('columns').insertAdjacentHTML('beforeend', `<th scope="col">${label}</th>`)
+}
+$('jar').textContent = data[runs[0].file].sources['Vanilla server SHA-1']
+const checks = runs.map(({ file }) => data[file].rows[0].checks)
+const rows = checks[0].map(({ name }) => checks.map(list => list.find(check => check.name === name)))
+function showChecks (all) {
+  const visible = all ? rows : rows.filter(row => row.some(check => check.status !== 'pass'))
+  $('checks').innerHTML = visible.map(row => `
+    <tr><th scope="row">${esc(row[0].name)}</th>
+      ${row.map(({ status, detail }, i) => `
+        <td data-run="${runs[i].label}">
+          <strong class="${status === 'pass' ? 'ok' : 'fail'}">${esc(status.toUpperCase())}</strong>
+          <small>${esc(detail)}</small>
+        </td>`).join('')}
+    </tr>`).join('')
+  $('heading').textContent = all ? 'All checks' : 'Where runs differed'
+  $('show').textContent = all ? 'Show failures only' : 'Show all ' + rows.length + ' checks'
+  $('show').setAttribute('aria-expanded', String(all))
+}
+$('show').onclick = () => showChecks($('show').getAttribute('aria-expanded') !== 'true')
+showChecks(false)
+</script>
+</body>
+</html>

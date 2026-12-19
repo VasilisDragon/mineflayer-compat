@@ -1,0 +1,9 @@
+{
+  "bot": "../../node_modules/mineflayer",
+  "cases": [
+    { "name": "1.21.4 swing", "mode": "check", "version": "1.21.4" },
+    { "name": "1.21.8 swing", "mode": "check", "version": "1.21.8" },
+    { "name": "1.21.11 swing", "mode": "check", "version": "1.21.11" },
+    { "name": "26.1 swing", "mode": "check", "version": "26.1" }
+  ]
+}

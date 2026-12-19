@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "prs": [
+    {
+      "repo": "minecraft-data-generator",
+      "number": 100,
+      "title": "🎈 Add version 26.4",
+      "head": "e97923c0a40e9b527724c88557a5b31d36036a16",
+      "base": "a62f88ba27849fccbde73bb6e82e3525127554f9",
+      "state": "open",
+      "draft": false,
+      "pins": {}
+    },
+    {
+      "repo": "minecraft-data-generator",
+      "number": 101,
+      "title": "Generate 26.4 entity metadata keys and serializer IDs at runtime",
+      "head": "ea4c4031e2557d59b50c26f61dc50a8c3cca7c96",
+      "base": "e97923c0a40e9b527724c88557a5b31d36036a16",
+      "state": "open",
+      "draft": false,
+      "pins": {}
+    },
+    {
+      "repo": "minecraft-data",
+      "number": 1358,
+      "title": "🎈 Add Minecraft pc 26.4 data",
+      "head": "0ef6b67ee5347982fdbdcf8dd840fa475859ac0d",
+      "base": "0472b895985a7be903a86dfd8ce814c1edb8d8d2",
+      "state": "open",
+      "draft": false,
+      "pins": {}
+    },
+    {
+      "repo": "minecraft-data",
+      "number": 1359,
+      "title": "Correct the Java 26.4 wire schemas and registry data",
+      "head": "a2dc0aedf163d9aa386d9acc1b8d5ff3448113f8",
+      "base": "0ef6b67ee5347982fdbdcf8dd840fa475859ac0d",
+      "state": "open",
+      "draft": false,
+      "pins": {}
+    },
+    {
+      "repo": "mineflayer",
+      "number": 4261,
+      "title": "🎈 26.4",
+      "head": "6b9cbb17a45020bd12d5c819d58bf152fd6d0a66",
+      "base": "5a252e6d258882b042e60e21c37d552cdf3b3380",
+      "state": "open",
+      "draft": false,
+      "pins": {}
+    },
+    {
+      "repo": "mineflayer",
+      "number": 4263,
+      "title": "Handle 26.4 gameplay after login",
+      "head": "9257eb282d4429ff700a9f00d3a943a5549cf079",
+      "base": "6b9cbb17a45020bd12d5c819d58bf152fd6d0a66",
+      "state": "open",
+      "draft": false,
+      "pins": {
+        "node-minecraft-data": "e8c58c85d54b281bf0d93a18a27b38bf659a9d5f",
+        "node-minecraft-protocol": "28a372c855c6f7d7b246bf0e38af41f3a89ca765",
+        "prismarine-chunk": "1396cfd968654dc932b7eaf0a496787075862f0b",
+        "prismarine-item": "fceda3be1e8bed07b52d83abe19dfb9b7a4eae85",
+        "prismarine-physics": "7903a28bd3f9045a6e5db9c01a4d2cfb66a1b202",
+        "prismarine-windows": "d75a506daa080d10f2045036cd0568a1db604535"
+      },
+      "pinTrees": {
+        "node-minecraft-data": "8c695b59ff1d05dbcd35e312294a9ddd85ed0aeb",
+        "node-minecraft-protocol": "c4254a8ed0b75a78029daa56b1a5be3d2859925e"
+      }
+    },
+    {
+      "repo": "node-minecraft-data",
+      "number": 476,
+      "title": "Expose Java 26.4 registry IDs and vanilla recipe definitions",
+      "head": "178cb46648cf6618bf7c6fe0d89483d893059de3",
+      "base": "1cdd2d17afbb3f03d97767611a22edb2c1ee6ff6",
+      "state": "open",
+      "draft": false,
+      "pins": {
+        "minecraft-data": "a2dc0aedf163d9aa386d9acc1b8d5ff3448113f8"
+      },
+      "tree": "788075ab44e9bc1a382bd455e8cbf91390a1db6a"
+    },
+    {
+      "repo": "node-minecraft-protocol",
+      "number": 1560,
+      "title": "🎈 26.4",
+      "head": "bac35d685f3405ae2474330f0e0f3722e4979340",
+      "base": "dacf62ef40cc559429537a303ac246ee9cede175",
+      "state": "open",
+      "draft": false,
+      "pins": {},
+      "tree": "64a21a78032acc6eb60927d35805f343f8813812"
+    },
+    {
+      "repo": "node-minecraft-protocol",
+      "number": 1561,
+      "title": "Handle Java 26.4 login, compression and entity movement",
+      "head": "75b39a1189fe2b6ee8e843d7a61d0ceefe554136",
+      "base": "bac35d685f3405ae2474330f0e0f3722e4979340",
+      "state": "open",
+      "draft": false,
+      "pins": {},
+      "tree": "c4254a8ed0b75a78029daa56b1a5be3d2859925e"
+    },
+    {
+      "repo": "prismarine-chunk",
+      "number": 353,
+      "title": "Read block-resolution biome palettes and light masks in Java 26.4",
+      "head": "1396cfd968654dc932b7eaf0a496787075862f0b",
+      "base": "7fe2d54b9875afed71620f0197bf1751d41c76c7",
+      "state": "open",
+      "draft": false,
+      "pins": {}
+    },
+    {
+      "repo": "prismarine-item",
+      "number": 193,
+      "title": "Hash Java 26.4 slot components with the session registry",
+      "head": "fceda3be1e8bed07b52d83abe19dfb9b7a4eae85",
+      "base": "2b148a386275a1518f2a30ba354700abd6d1ab19",
+      "state": "open",
+      "draft": false,
+      "pins": {}
+    },
+    {
+      "repo": "prismarine-physics",
+      "number": 174,
+      "title": "Carry the physics feature flags forward and apply ice friction to brittle ice",
+      "head": "7903a28bd3f9045a6e5db9c01a4d2cfb66a1b202",
+      "base": "1667e81126f6bc372510b8a60d429948c7cdfe4e",
+      "state": "open",
+      "draft": false,
+      "pins": {}
+    },
+    {
+      "repo": "prismarine-viewer",
+      "number": 526,
+      "title": "Render Java 26.4 blocks, entities and item models from the client assets",
+      "head": "d7d689abe89bd0dabecbf3ed7912334f737d3ca3",
+      "base": "8a3ce60b40f1ff7a26422a8f8904fbedbe808688",
+      "state": "open",
+      "draft": false,
+      "pins": {}
+    },
+    {
+      "repo": "prismarine-windows",
+      "number": 143,
+      "title": "Preserve item patches on inventory clicks and recognize the 26.4 jukebox menu",
+      "head": "d75a506daa080d10f2045036cd0568a1db604535",
+      "base": "2561f56d25cf88f0ec917b369b6c12c13ed0ac77",
+      "state": "open",
+      "draft": false,
+      "pins": {}
+    }
+  ]
+}

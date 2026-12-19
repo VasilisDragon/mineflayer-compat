@@ -1,0 +1,95 @@
+{
+  "version": "26.4",
+  "mode": "live",
+  "suite": "vanilla-v3",
+  "sources": {
+    "Vanilla server SHA-1": "61082a6d523bb729ae1e775a0c3c74bdee576c27",
+    "Mineflayer": "4.39.0 · blocks, entities, physics, inventory, block_actions, chest, simple_inventory, generic_place, place_block SHA-256 864bcdad7cbaf98b3735e8fdebb3de2aa8586035bfd0f0ee70b00c4571c581bc",
+    "Live consumers": "block@1.23.0, chunk@1.41.0, world@3.7.0, entity@2.6.0, physics@1.11.1, item@1.18.0, windows@2.10.0, registry@1.12.0",
+    "minecraft-protocol": "1.68.0",
+    "minecraft-data": "local override",
+    "Protocol and registries SHA-256": "5c7804e331998487efcd8e9a30e6deeccc4583382ec2be9611d9558a45fbabc8",
+    "minecraft-data for Mineflayer": "unversioned · sneakUsesEntityAction=false · entity_action.actionId=mapper · protocol SHA-256 2f8eebd651c4",
+    "minecraft-data for minecraft-protocol": "unversioned · sneakUsesEntityAction=false · entity_action.actionId=mapper · protocol SHA-256 2f8eebd651c4",
+    "minecraft-data for prismarine-registry": "unversioned · sneakUsesEntityAction=false · entity_action.actionId=mapper · protocol SHA-256 2f8eebd651c4"
+  },
+  "rows": [
+    {
+      "name": "Local vanilla",
+      "checks": [
+        {
+          "name": "Spawn and tracking",
+          "status": "pass",
+          "detail": "Actor and observer joined on protocol 778"
+        },
+        {
+          "name": "Chunk loading",
+          "status": "pass",
+          "detail": "Both bots read bedrock and two dirt layers and saw air → glass → air overhead"
+        },
+        {
+          "name": "Empty main-hand swing",
+          "status": "fail",
+          "detail": "swing_animation main_hand (7c01000106) → entitySwingArm(off_hand), expected entitySwingArm(main_hand)"
+        },
+        {
+          "name": "Movement",
+          "status": "pass",
+          "detail": "Vanilla travel 2.15 blocks, actor error 0.000, observer error 0.000, entityMoved true"
+        },
+        {
+          "name": "Entity metadata",
+          "status": "pass",
+          "detail": "shared_flags 64 → 0, glowing on and off"
+        },
+        {
+          "name": "Sneak controls",
+          "status": "pass",
+          "detail": "shared_flags 2 → 0, entityCrouch(true), entityUncrouch(false)"
+        },
+        {
+          "name": "Chest open and close",
+          "status": "pass",
+          "detail": "block_place, minecraft:generic_9x3, lid 1 → 0, vanilla dirt 4 → 4"
+        },
+        {
+          "name": "Immediate sneak placement",
+          "status": "pass",
+          "detail": "player_input(shift) → block_place, above chest dirt / dirt, vanilla dirt 4 → 3"
+        },
+        {
+          "name": "Held sneak placement",
+          "status": "pass",
+          "detail": "player_input(shift) → block_place, above chest dirt / dirt, vanilla dirt 3 → 2"
+        },
+        {
+          "name": "Chest transfer and reopen",
+          "status": "pass",
+          "detail": "Fresh chest windows showed 2 then 0 dirt, vanilla confirmed 4 on the player"
+        },
+        {
+          "name": "Equip and place",
+          "status": "pass",
+          "detail": "Both bots saw stone placed after switching slots 0 → 2. Client and vanilla kept dirt ×3 and reduced stone ×2 → ×1"
+        },
+        {
+          "name": "Inventory synchronization",
+          "status": "pass",
+          "detail": "Client slot 37 and vanilla slot 1 agreed on stone ×3 → ×5 → empty"
+        },
+        {
+          "name": "Water potion shift-click",
+          "status": "fail",
+          "detail": "Cannot read properties of undefined (reading 'minecraft:potion'), client slot 9, vanilla slot 0 (expected 9)"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "pass": 11,
+    "fail": 2,
+    "skip": 0,
+    "error": 0
+  },
+  "exitCode": 1
+}

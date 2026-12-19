@@ -1,0 +1,111 @@
+name: Compare Minecraft data
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Minecraft Java
+        type: choice
+        options: ['26.4', '26.1', '1.21.11', '1.21.8', '1.21.4']
+        required: true
+      mineflayer:
+        description: Mineflayer PR number or full SHA
+        type: string
+        required: true
+      loader:
+        description: node-minecraft-data PR number or full SHA (blank uses installed loader)
+        type: string
+      base:
+        description: Base minecraft-data PR number or full SHA
+        type: string
+        required: true
+      candidate:
+        description: Candidate minecraft-data PR number or full SHA
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Run two checks and compare
+        id: review
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+          MINEFLAYER: ${{ inputs.mineflayer }}
+          LOADER: ${{ inputs.loader }}
+          BASE: ${{ inputs.base }}
+          CANDIDATE: ${{ inputs.candidate }}
+        run: |
+          out=$(mktemp -d)
+          echo "dir=$out" >> "$GITHUB_OUTPUT"
+          fail() { echo "Incomplete. $1" > "$out/status.md"; exit 2; }
+          npm ci --ignore-scripts --no-audit --no-fund || fail 'Check the dependency installation log.'
+          cli="$GITHUB_WORKSPACE/bin/mineflayer-compat.cjs"
+          cd "$out"
+
+          # Pin moving PRs once. Only minecraft-data changes between runs.
+          pin() {
+            local repo=$1 ref=$2 sha
+            if [[ "$ref" =~ ^[0-9a-fA-F]{40}$ ]]; then echo "$ref"; return; fi
+            [[ "$ref" =~ ^[1-9][0-9]*$ ]] || fail "Expected a PR number or full SHA for $repo."
+            sha=$(curl -fsS --max-time 30 "https://api.github.com/repos/PrismarineJS/$repo/pulls/$ref" | jq -er '.head.sha') || fail "Could not resolve $repo #$ref. Try a full SHA."
+            [[ "$sha" =~ ^[0-9a-fA-F]{40}$ ]] || fail "Missing commit for $repo #$ref."
+            echo "$sha"
+          }
+          mf=$(pin mineflayer "$MINEFLAYER")
+          args=(check --version "$VERSION" --mineflayer "$mf" --format json)
+          if [[ -n "$LOADER" ]]; then
+            loader=$(pin node-minecraft-data "$LOADER")
+            args+=(--node-minecraft-data "$loader")
+          fi
+          base=$(pin minecraft-data "$BASE")
+          candidate=$(pin minecraft-data "$CANDIDATE")
+
+          before=0 after=0 review=0
+          node "$cli" "${args[@]}" --minecraft-data "$base" > base.json || before=$?
+          node "$cli" "${args[@]}" --minecraft-data "$candidate" > candidate.json || after=$?
+          node "$cli" review --base base.json --candidate candidate.json --out reports || review=$?
+          echo "Exit codes — base $before, candidate $after, review $review." > status.md
+          for file in summary.md review.json tasks.json index.html; do
+            if [[ ! -s "reports/$file" ]]; then
+              echo "Incomplete. Missing reports/$file. See the check log." >> status.md
+              exit 2
+            fi
+          done
+          if (( before > 1 || after > 1 || review > 1 )); then exit 2; fi
+          exit "$review"
+
+      - name: Show results
+        if: ${{ !cancelled() }}
+        env:
+          OUT: ${{ steps.review.outputs.dir }}
+        run: |
+          if [[ -z "$OUT" || ! -s "$OUT/status.md" ]]; then
+            echo 'Incomplete. See the workflow log.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            cat "$OUT/status.md" >> "$GITHUB_STEP_SUMMARY"
+            if [[ -s "$OUT/reports/summary.md" ]]; then
+              echo >> "$GITHUB_STEP_SUMMARY"
+              cat "$OUT/reports/summary.md" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.review.outputs.dir != '' }}
+        with:
+          name: compatibility-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.review.outputs.dir }}
+          if-no-files-found: error

@@ -1,0 +1,45 @@
+{
+  "name": "mineflayer-compat",
+  "version": "1.0.0",
+  "description": "Compare Minecraft Java data and Mineflayer behavior across repository revisions.",
+  "homepage": "https://github.com/VasilisDragon/mineflayer-compat",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VasilisDragon/mineflayer-compat.git"
+  },
+  "license": "MIT",
+  "private": true,
+  "bin": {
+    "mineflayer-compat": "bin/mineflayer-compat.cjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "NOTICE.md"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "scan": "node bin/mineflayer-compat.cjs scan",
+    "demo": "node bin/mineflayer-compat.cjs demo",
+    "review": "node bin/mineflayer-compat.cjs review",
+    "classify": "node bin/mineflayer-compat.cjs classify",
+    "loop": "node bin/mineflayer-compat.cjs loop",
+    "verify": "node bin/mineflayer-compat.cjs verify",
+    "review:demo": "node bin/mineflayer-compat.cjs review --matrix examples/review.json --out reports/demo"
+  },
+  "dependencies": {
+    "acorn": "8.19.2",
+    "minecraft-data": "3.120.0",
+    "mineflayer": "4.39.1",
+    "prismarine-block": "1.23.0",
+    "prismarine-item": "1.18.0",
+    "prismarine-recipe": "1.5.0",
+    "prismarine-registry": "1.12.0",
+    "prismarine-windows": "2.10.0",
+    "protodef": "1.19.0",
+    "yaml": "2.8.3"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "cases": [
+    {
+      "name": "Pinned vs loader 476 with intended data 1359",
+      "revisions": {
+        "shared": [
+          "PrismarineJS/mineflayer@9257eb282d4429ff700a9f00d3a943a5549cf079",
+          "VolmitSoftware/node-minecraft-protocol@28a372c855c6f7d7b246bf0e38af41f3a89ca765"
+        ],
+        "base": [
+          "VolmitSoftware/node-minecraft-data@e8c58c85d54b281bf0d93a18a27b38bf659a9d5f",
+          "PrismarineJS/minecraft-data@a2dc0aedf163d9aa386d9acc1b8d5ff3448113f8"
+        ],
+        "candidate": [
+          "PrismarineJS/node-minecraft-data@178cb46648cf6618bf7c6fe0d89483d893059de3",
+          "PrismarineJS/minecraft-data@a2dc0aedf163d9aa386d9acc1b8d5ff3448113f8"
+        ]
+      },
+      "base": "live/pinned-26.4.json",
+      "candidate": "live/loader-476-data-1359-26.4.json"
+    },
+    {
+      "name": "Pinned vs loader 476 with substituted data 1358 (diagnostic control)",
+      "revisions": {
+        "shared": [
+          "PrismarineJS/mineflayer@9257eb282d4429ff700a9f00d3a943a5549cf079",
+          "VolmitSoftware/node-minecraft-protocol@28a372c855c6f7d7b246bf0e38af41f3a89ca765"
+        ],
+        "base": [
+          "VolmitSoftware/node-minecraft-data@e8c58c85d54b281bf0d93a18a27b38bf659a9d5f",
+          "PrismarineJS/minecraft-data@a2dc0aedf163d9aa386d9acc1b8d5ff3448113f8"
+        ],
+        "candidate": [
+          "PrismarineJS/node-minecraft-data@178cb46648cf6618bf7c6fe0d89483d893059de3",
+          "PrismarineJS/minecraft-data@0ef6b67ee5347982fdbdcf8dd840fa475859ac0d"
+        ]
+      },
+      "base": "live/pinned-26.4.json",
+      "candidate": "live/loader-476-parent-1358-26.4.json"
+    }
+  ]
+}

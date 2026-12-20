@@ -67,7 +67,7 @@ code{font-family:var(--mono)}
 <body>
 <header><div class="wrap brand">
 <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#95e1bf" d="M0 0h14v14H0zM18 18h14v14H18z"/><path fill="#4ab092" d="M18 0h14v14H18zM0 18h14v14H0z"/><path d="m4 15 8 8L28 7" fill="none" stroke="#102f32" stroke-width="4"/></svg>
-<a href="https://github.com/VasilisDragon/mineflayer-compat/tree/v1.1.0">mineflayer-compat v1.1.0</a>
+<span>Verified by <a id="tool" href="https://github.com/VasilisDragon/mineflayer-compat/tree/v1.2.0">mineflayer-compat v1.2.0</a></span>
 <small>SAVED VANILLA RUNS</small>
 </div></header>
 <main class="wrap">
@@ -91,7 +91,7 @@ code{font-family:var(--mono)}
   <p>All three saved runs used Mineflayer #4263 at <code>9257eb2</code> and minecraft-protocol at <code>28a372c</code> on protocol 778. The vanilla-v3 suite checked only the main hand for empty swings on 26.4.</p>
   <p>The pinned installation used loader <code>e8c58c8</code> with bundled data #1359 (<code>a2dc0ae</code>). Both overrides used loader #476 (<code>178cb46</code>), regenerated with either its intended data #1359 or the substituted parent #1358 (<code>0ef6b67</code>).</p>
   <p>Vanilla server SHA-1 <code id="jar"></code></p>
-  <p>Each JSON download contains the recorded observations and source fingerprints for that run. This viewer works offline and never starts a server.</p>
+  <p>Each JSON download includes the original observations and source fingerprints. Its credit line identifies the comparison of these saved runs. This viewer works offline and never starts a server.</p>
 </details>
 </main>
 <script type="application/json" id="data">
@@ -104,6 +104,7 @@ code{font-family:var(--mono)}
 <script>
 const $ = id => document.getElementById(id)
 const data = JSON.parse($('data').textContent)
+const creditMarkdown = `Verified by [${$('tool').textContent}](${$('tool').href}) · saved vanilla results`
 const runs = [
   { label: 'Pinned installation', pair: 'e8c58c8 + #1359', file: 'pinned-26.4.json' },
   { label: 'Intended pair', pair: '#476 + #1359', file: 'loader-476-data-1359-26.4.json' },
@@ -112,7 +113,7 @@ const runs = [
 const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 for (const { label, pair, file } of runs) {
   const run = data[file]
-  const json = encodeURIComponent(JSON.stringify(run, null, 2) + '\n')
+  const json = encodeURIComponent(JSON.stringify({ ...run, creditMarkdown }, null, 2) + '\n')
   $('runs').insertAdjacentHTML('beforeend', `
     <article class="${run.counts.fail ? 'bad' : ''}">
       <h2>${label}</h2><p>${pair}</p>

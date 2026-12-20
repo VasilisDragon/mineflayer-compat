@@ -49,6 +49,25 @@ test('checkout comparison keeps pre-existing failures visible and selects only r
   assert.match((await compare(checkout, checkout, '--version', '1.20.4')).error, /live --speed-only/)
 })
 
+test('older captures and invalid manifest values leave package changes unknown', async t => {
+  const diff = saved(t)
+  const current = reportFor(await run({ command: 'check', installed: checkout, version: '26.1' }))
+  const older = { ...current, resolvedVersions: undefined }
+  const result = await diff(older, current)
+  assert.equal(result.code, 0)
+  const [row] = JSON.parse(result.output).results
+  assert.ok(row.installedPackages.every(p => p.base === null && p.changed === null))
+  const legacy = JSON.parse((await diff(older, older)).output).results[0]
+  assert.equal(legacy.installedPackages.length, 3)
+  assert.ok(legacy.installedPackages.every(p => p.base === null && p.candidate === null && p.changed === null))
+  const before = structuredClone(current)
+  before.resolvedVersions['minecraft-protocol'] = 'file:/private/protocol'
+  before.resolvedVersions.extra = 'private'
+  const md = await diff(before, current, 'markdown')
+  assert.match(md.output, /minecraft-protocol unknown → /)
+  assert.doesNotMatch(md.output, /private/)
+})
+
 test('only the declared list can supply the exported testedVersions', () => {
   const version = "const testedVersions = ['26.1']\nmodule.exports = { testedVersions }"
   assert.deepEqual(listedVersions(version), ['26.1'])
@@ -99,6 +118,47 @@ test('invalid, partial and incomparable inputs fail closed', async t => {
   }
   assert.equal((await diff(base, { ...base, version: '1.21.4' })).code, 2)
   assert.equal((await diff(base, { ...base, sources: { ...base.sources, Consumers: 'other versions' } })).code, 2)
+})
+
+test('installed checks require the selected suite and the actual consumer observations', async t => {
+  const diff = saved(t)
+  const opts = { command: 'check', installed: checkout, version: '26.1' }
+  const pinned = await run(opts)
+  const app = await run({ ...opts, runInstalled: true })
+  assert.equal((await diff(app, app)).code, 0)
+  assert.equal((await diff(pinned, app)).code, 2)
+  for (const mutate of [
+    r => { delete r.suite },
+    r => { r.mode = pinned.mode },
+    r => { delete r.sources['Installed consumers'] },
+    r => { r.rows[0].checks = r.rows[0].checks.filter(c => c.name !== 'Installed registry') }
+  ]) {
+    const changed = structuredClone(app)
+    mutate(changed)
+    assert.equal((await diff(changed, changed)).code, 2, String(mutate))
+  }
+
+  // Simulate the extra 26.4 observations in a saved report.
+  const checks = app.rows[0].checks
+  const split = { name: 'Split-stack components', status: 'pass', detail: 'control' }
+  checks.push(split)
+  assert.equal((await diff(app, app)).code, 2)
+  app.version = '26.4'
+  checks.push({ name: 'Item component references', status: 'pass', detail: 'control' })
+  const candidate = structuredClone(app)
+  candidate.sources['Installed consumers'] = 'different installed packages'
+  candidate.rows[0].checks.find(c => c.name === split.name).status = 'fail'
+  const regression = await diff(app, candidate)
+  assert.equal(regression.code, 1, regression.error)
+  assert.equal(JSON.parse(regression.output).counts.regression, 1)
+  split.status = 'skip'
+  for (const [base, after] of [[app, candidate], [candidate, app], [app, app]]) {
+    const result = await diff(base, after)
+    assert.equal(result.code, 2)
+    assert.equal(JSON.parse(result.output).counts.incomplete, 1)
+  }
+  checks.splice(checks.indexOf(split), 1)
+  assert.match((await diff(app, app)).error, /Split-stack components/)
 })
 
 // Only the saved report contract is simulated here. No server is launched.
@@ -259,5 +319,23 @@ test('speed suites require exact complete coverage and matching suites', async t
     const truncated = structuredClone(full)
     truncated.rows[0].checks.shift()
     assert.equal((await diff(truncated, truncated)).code, 2)
+    const expanded = structuredClone(full)
+    expanded.suite = 'vanilla-v5'
+    expanded.sources['Inventory packages'] = 'installed inventory control'
+    expanded.rows[0].checks.push({ name: 'Split-stack components', status: 'pass', detail: 'control' })
+    const compared = await diff(expanded, expanded)
+    assert.equal(compared.code, version === '26.4' ? 0 : 2, compared.error)
+    if (version === '26.4') {
+      assert.match(JSON.parse(compared.output).scope, /synthetic clicks/)
+      assert.match(JSON.parse(compared.output).creditMarkdown, /synthetic checks and saved vanilla results/)
+      assert.equal((await diff(full, expanded)).code, 2)
+      const missing = structuredClone(expanded)
+      delete missing.sources['Inventory packages']
+      assert.match((await diff(missing, missing)).error, /Missing source information/)
+      delete expanded.sources['Physics entry SHA-256']
+      assert.match((await diff(expanded, expanded)).error, /Missing source information/)
+      full.suite = 'vanilla-v5'
+      assert.match((await diff(full, full)).error, /Split-stack components/)
+    }
   }
 })

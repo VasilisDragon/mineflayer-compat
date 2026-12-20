@@ -30,7 +30,7 @@ test('reads pinned metadata only and compares trees only for a differing supplie
       }
     }],
     [`${api}/node-minecraft-data/pulls/2`, { ...pull, state: 'closed', merged: true }],
-    [`${api}/node-minecraft-data/git/trees/${head}`, { tree: [{ path: 'minecraft-data', type: 'commit', mode: '160000', sha: pin }] }],
+    [`${api}/node-minecraft-data/git/trees/${head}`, { sha: head, tree: [{ path: 'minecraft-data', type: 'commit', mode: '160000', sha: pin }] }],
     [`${api}/node-minecraft-protocol/pulls/3`, { ...pull, state: 'closed' }],
     [`${api}/node-minecraft-protocol/git/commits/${pin}`, { sha: pin, tree: { sha: tree } }],
     [`${api}/node-minecraft-protocol/git/commits/${head}`, { sha: head, tree: { sha: tree } }]
@@ -84,4 +84,24 @@ test('an unavailable tree preserves the pin and leaves equivalence unverified', 
   assert.equal(source.pinTrees[protocol.repo], tree)
   assert.equal(dependency.tree, undefined)
   assert.match(dependency.warnings[0], /Git tree/)
+})
+
+
+test('retains branch and merge evidence from the existing REST response', async () => {
+  for (const mergeable of [false, true, null]) {
+    const [row] = await resolvePRs([protocol], async () => JSON.stringify({
+      ...pull, merged: true, mergeable, merge_commit_sha: pin.toUpperCase(),
+      base: { sha: base, ref: 'release/26.4' }, head: { sha: head, ref: 'User/Case-Sensitive' }
+    }))
+    assert.equal(row.baseRef, 'release/26.4')
+    assert.equal(row.headRef, 'User/Case-Sensitive')
+    assert.equal(row.mergeable, mergeable)
+    assert.equal(row.mergeCommit, pin)
+  }
+  for (const ref of ['bad\nref', '../bad', 'bad.lock', 'bad ref', '@{bad', 'bad//ref']) {
+    const [row] = await resolvePRs([protocol], async () => JSON.stringify({ ...pull, head: { sha: head, ref } }))
+    assert.ok(row.error)
+  }
+  const [row] = await resolvePRs([protocol], async () => JSON.stringify({ ...pull, merge_commit_sha: pin }))
+  assert.equal(row.mergeCommit, undefined)
 })

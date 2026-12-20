@@ -6,6 +6,13 @@ Find out which Mineflayer, loader and data revisions belong together, what chang
 
 Download the source and open `docs/index.html` locally to see the evidence without installing anything. For the commands below, start in the extracted project folder.
 
+## What local checks caught
+
+- [All 18 gameplay tests for 26.4](https://github.com/PrismarineJS/mineflayer/pull/4263#issuecomment-7858684749) passed unfiltered, but none of the 29 CI filters selected them locally. Adding a missing `v` to the suite title let all 18 run and pass with `-g "26.4v"`.
+- [A bot crashed on join in vanilla 1.20.4](https://github.com/PrismarineJS/mineflayer/pull/3950#issuecomment-7870522124) because the movement speed attribute arrived as `prop.name`. With the same physics revision and a local `prop.key ?? prop.name` fallback, the bot joined and passed all seven speed checks.
+
+Try the [offline demo](#verify-a-proposed-fix) with Node.js 24+ and Git. It replays a separate off-hand fix across four versions (**40/44 → 44/44** synthetic checks).
+
 ## Ask your coding agent
 
 Open the extracted folder containing `AGENTS.md` in a coding agent that can run terminal commands. With Node.js 24+ installed, paste this and change the version as needed.
@@ -14,7 +21,15 @@ Open the extracted folder containing `AGENTS.md` in a coding agent that can run 
 
 You can start with just the version. The [agent instructions](AGENTS.md) cover installation, discovery and verification. The scan reads public GitHub data and writes reports locally. It never posts comments, pushes changes or runs incoming PR tests. Your agent may send context to its model provider.
 
-**Have a PR link?** Add “Start with this PR and find its related changes” and paste the link. To limit the scope, say “Only check these PRs” and paste the list. [Copy prompts for individual PRs, lists and local checkouts](examples/requests.md#copy-one-request).
+**Reviewing a release?** Open [the dependency report](examples/requests.md#dependency-and-release-report) in the new scan directory. `release.md` shows which PR targets which branch and what the bot pins. Supply package release PRs with `--links` and `--via gh` to check published revisions and trace merged changes through the loader’s data pin. Agents can read `release.json`.
+
+**Reviewing one PR?** Paste this with the link into your coding agent.
+
+> Read ./AGENTS.md and review this PR with mineflayer-compat. Compare the requested revision with related changes. Use public CI logs and the tool’s synthetic checks. Tell me what blocks merging, what you verified and what you couldn’t test. Link the report and include its credit line. Don’t install the PR, start a server, change code or post anything.
+
+In a terminal, add `--target PR_URL` to the version scan below. This keeps discovery on. The first section of `summary.md` identifies the requested revision and any changes built on it. For a Mineflayer parent, the scan checks both bot revisions with the same proposed loader and data. Companion PRs get dependency and CI evidence only.
+
+With an existing GitHub CLI login, add `--job-logs` alongside `--via gh` to group matching failures by PR and revision. Open `release.md` for job links and gaps. [Examples for PRs, lists and local checkouts](examples/requests.md#copy-one-request).
 
 **Want a first look without GitHub?** After installing dependencies, ask “Read ./AGENTS.md and replay the included Java 26.4 captures offline. Which combination failed and why?” The included [viewer](docs/index.html) also works without installation.
 
@@ -126,7 +141,21 @@ Use the Mineflayer installation created by `npm ci` for this example, or replace
 node bin/mineflayer-compat.cjs check --installed ./node_modules/mineflayer --version 26.1
 ```
 
-This offline shortcut resolves the checkout's minecraft-data package and reads its loader and bundled data. It checks the local Mineflayer source with the CLI's pinned Prismarine consumers. It does not execute the whole checkout or replace its dependencies. For an end-to-end check of a trusted installation, use `live`.
+This offline shortcut reads the local Mineflayer version list and swing listener, then checks its resolved minecraft-data loader and bundled data with the CLI's pinned consumers. It records the minecraft-protocol version for context without running that package. A pass here can miss an older copy of minecraft-data nested under the app's registry.
+
+### Test a trusted installation
+
+For a release or dependency change, point at the **Mineflayer package inside the installed app**. Use this option only when you trust the checkout and its dependencies. It executes local code in a worker with the same permissions as the CLI. It needs no server or Java.
+
+```sh
+node bin/mineflayer-compat.cjs check --version 26.4 --installed ../app/node_modules/mineflayer --run-installed --format json > installed.json
+```
+
+The `installed-v1` suite keeps the pinned checks and adds **Installed registry**. It resolves the app's registry from Mineflayer, checks the Java release and protocol, then initializes the installed blocks, entities and inventory plugins. The `Installed consumers` source shows the data and item versions visible to those packages. A plugin may reuse the bot's registry even when it can resolve an older copy. Use the actual check result to judge compatibility.
+
+On 26.4, **Split-stack components** feeds a synthetic slot update to the inventory plugin. Three right clicks check that split stacks keep independent component patches and that the modified stack ends up on the cursor. If setup fails, the split is skipped. The report identifies the failing stage. Use `live` for actual server behavior.
+
+For a comparison, capture both installations with `--run-installed` and compare their JSON files. Directory comparisons and PR scans keep their pinned checks. They never opt into running installed plugins.
 
 For an optional CI report, add `--format markdown` and redirect stdout to a job summary. Choose a supported release that the checkout declares. Exit 1 identifies a mismatch worth comparing with the base branch. Exit 2 means the comparison is incomplete, for example when a listener or loader changes beyond the reviewed shapes.
 
@@ -149,9 +178,11 @@ node bin/mineflayer-compat.cjs check --installed ../mineflayer --version 26.1 --
 node bin/mineflayer-compat.cjs compare --base base.json --candidate candidate.json --format markdown
 ```
 
-The two reports must cover the same release and the same kind of evidence. Synthetic checks need matching consumer versions. Live reports need the same verified vanilla jar and suite. You can still compare two older live reports. When upgrading to the expanded suite, recapture both sides. Use two directories for newly added releases. Demos, multi-candidate files and truncated reports are rejected.
+The two reports must cover the same release and the same kind of evidence. Synthetic checks need matching CLI-pinned consumers. The app's installed versions may differ. Live reports need the same verified vanilla jar and suite. You can still compare two older live reports. When upgrading to the expanded suite, recapture both sides. Use two directories for newly added releases. Demos, multi-candidate files and truncated reports are rejected.
 
 The report matches each check by name. A fix and a regression can occur in the same run even when the pass count stays flat. A check that fails on both sides stays visible, including both details. The comparison reports which inputs changed and leaves attribution to the reviewer. JSON retains all individual observations and source fingerprints.
+
+For installed checks, `resolvedVersions` records Mineflayer and the minecraft-data and minecraft-protocol versions resolved from that bot. In comparisons, `installedPackages` shows both versions, what the checker used and whether the version changed. A missing version or an older capture leaves `changed` null. A package version can change while the files measured by a check stay identical.
 
 ## Select repository revisions
 
@@ -210,7 +241,9 @@ The full live suite starts two bots in a fresh flat world and checks the followi
 
 The actor aims before the immediate tests. Turning after pressing sneak can give a deferred input packet time to arrive. Chest results show client write order alongside the outcome. A chest opening with the item still in hand is a placement failure even when sustained sneak works.
 
-The live JSON identifies the suite (`vanilla-v4` or `vanilla-speed-v1`), installed consumer versions, the physics entry file and the named Mineflayer plugins. Keep the repository revisions alongside the report to reproduce the installation. Older reports still compare within the same suite.
+Full 26.4 runs (`vanilla-v5`) include the 20 server checks and one **synthetic** split-stack check in a separate local inventory. No synthetic clicks reach the server. Other full runs use `vanilla-v4`. The focused `vanilla-speed-v1` suite is unchanged.
+
+The live JSON identifies the suite, installed consumer versions, the physics entry file and the named Mineflayer plugins. Keep the repository revisions alongside the report to reproduce the installation. Older reports still compare within the same suite.
 
 ### Check which data each package loaded
 
@@ -230,7 +263,13 @@ Use `--format text`, `--format markdown` or `--format json`. Redirect standard o
 
 Exit 2 takes precedence over 1. Input validation errors go to stderr. For `scan`, the combined result includes CI selection and any failures on the intended combination, even if the same checks already fail on the bot pin. A deliberately substituted parent is diagnostic only. A changed failure description in an ordinary `review` is advisory. Compare the observations before attributing a new cause.
 
-When sharing results, keep the version link next to the checks it covers. Text, Markdown and HTML reports include the link. JSON reports and individual review tasks carry `toolName`, `toolVersion` and `toolUrl`. Follow the [agent guide](AGENTS.md#return-the-decision) to credit a saved comparison separately from any fresh testing. Nothing is posted automatically.
+## Sharing results
+
+Copy the report’s credit line into the PR description or comment next to the results. JSON reports and individual tasks include the same ready-to-paste line as `creditMarkdown`, alongside `toolName`, `toolVersion` and `toolUrl`. Text, Markdown and HTML reports show it automatically.
+
+> Verified by [mineflayer-compat v1.2.0](https://github.com/VasilisDragon/mineflayer-compat/tree/v1.2.0) · saved vanilla results
+
+“Verified by” identifies the checks or comparison, including any failures. Plans and incomplete runs get a neutral “Report generated by” line. Keep independent testing separate. The [agent guide](AGENTS.md#return-the-decision) covers drafts and handoffs. Nothing is posted automatically.
 
 ## License
 

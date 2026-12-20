@@ -57,10 +57,62 @@ test('an installed checkout selects the same loader and raw data as explicit pat
   assert.match(local.mode, /pinned consumers/)
   assert.equal(local.exitCode, 1)
   assert.deepEqual(local.sources, direct.sources)
+  assert.equal(direct.resolvedVersions, undefined)
+  const bot = require('node:module').createRequire(join(mf, 'package.json'))
+  assert.deepEqual(local.resolvedVersions, {
+    mineflayer: bot('./package.json').version,
+    'minecraft-data': bot('minecraft-data/package.json').version,
+    'minecraft-protocol': bot('minecraft-protocol/package.json').version
+  })
   assert.deepEqual(local.rows, direct.rows)
   const invalid = run(['check', '--version', '1.21.8', '--installed', wrapper])
   assert.equal(invalid.exitCode, 2)
   assert.match(invalid.rows[0].checks[0].detail, /Mineflayer checkout/)
+})
+
+test('a missing installed registry dataset blocks the 26.4 split without hiding the pinned setup error', () => {
+  const report = run(['check', '--installed', mf, '--version', '26.4', '--run-installed'])
+  assert.equal(report.suite, 'installed-v1')
+  assert.equal(report.exitCode, 2)
+  const checks = report.rows[0].checks
+  assert(checks.some(c => c.name === 'Candidate' && c.status === 'error'))
+  assert.deepEqual(checks.slice(-2).map(c => [c.name, c.status]), [
+    ['Installed registry', 'fail'], ['Split-stack components', 'skip']
+  ])
+  assert.match(checks.at(-2).detail, /prismarine-registry.*26\.4/)
+  assert.match(report.sources['Installed consumers'], /prismarine-windows@.* → prismarine-item@/)
+  assert.match(report.sources['Installed consumers'], /prismarine-block@.* → prismarine-chat@.* → prismarine-registry@.* → minecraft-data@/)
+})
+
+test('the split probe detects lost patches using the pinned pre-26.4 inventory implementation', () => {
+  const { pluginBot, splitStack } = require('../lib/installed.cjs')
+  const bot = pluginBot(require('prismarine-registry')('26.1'))
+  require('mineflayer/lib/plugins/inventory.js')(bot, {})
+  const result = splitStack(bot)
+  assert.equal(result.status, 'fail')
+  assert.match(result.detail, /Wrong component on split stack or cursor/)
+})
+
+test('the split probe rejects shared mutable entries even if slot 10 is independent', () => {
+  const { pluginBot, splitStack } = require('../lib/installed.cjs')
+  for (const shared of ['components', 'removedComponents']) {
+    const bot = pluginBot(require('prismarine-registry')('26.1'))
+    require('mineflayer/lib/plugins/inventory.js')(bot, {})
+    const win = bot.inventory
+    const click = win.acceptClick.bind(win)
+    // Model a shallow first split on the pinned windows implementation.
+    win.acceptClick = event => {
+      click(event)
+      const target = event.slot === 9 ? win.selectedItem : win.slots[10]
+      for (const key of ['components', 'removedComponents']) {
+        const patch = win.slots[9][key]
+        target[key] = key === shared && event.slot === 9 ? patch.slice() : structuredClone(patch)
+      }
+    }
+    const result = splitStack(bot)
+    assert.equal(result.status, 'fail')
+    assert.match(result.detail, shared === 'components' ? /share added/ : /share a removed/)
+  }
 })
 
 test('a missing candidate marks the run incomplete but the other data still runs', () => {

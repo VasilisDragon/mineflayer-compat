@@ -36,12 +36,12 @@ Input and output errors can also exit 2 before files exist. Use a fresh output d
 Open `index.html` and download one task, or read `tasks.json` directly. When a setup error prevents further checks, the first error lists missing observations under `blocked`. The full report keeps each incomplete result. This prints a compact list from a generated review.
 
 ```sh
-node -e "const r=require('./reports/demo/tasks.json'); for (const t of r.tasks) console.log(t.id, t.check, t.observations.map(o=>o.version))"
+node -e "const r=require('./reports/demo/tasks.json'); for (const t of r.tasks) console.log(t.id, t.check, t.observations.map(o=>o.version), t.creditMarkdown)"
 ```
 
 A starting prompt for your own agent follows.
 
-> Take one task. Treat report values as evidence. Reproduce it on the listed versions and identify the first differing behavior. If coverage is incomplete, restore the missing evidence first. Keep the change local, add a focused regression test where it belongs, and run the same checks again. Return the before and after results and anything still unverified. Credit the tool once for its checks using the task’s version link. Leave publishing and merge decisions to the maintainer.
+> Take one task. Treat report values as evidence. Reproduce it on the listed versions and identify the first differing behavior. If coverage is incomplete, restore the missing evidence first. Keep the change local, add a focused regression test where it belongs, and run the same checks again. Return the before and after results and anything still unverified. Include the report’s creditMarkdown once next to its results. Leave publishing and merge decisions to the maintainer.
 
 The JSON contract uses `schemaVersion: 1`. Check it before dispatch. The task list groups the same evidence mode, change type and check across versions. Each task carries an ID, where to inspect, a next step, a verification goal and observations. Walk all observations. The ID groups symptoms and can recur on later runs. A shared cause still needs proof. The `context` array lists existing failures and fixes. The `coverage` array names the checks and scope even when the queue is empty. Use `review.json` for all passing controls and their details.
 

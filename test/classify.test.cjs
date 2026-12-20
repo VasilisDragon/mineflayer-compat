@@ -131,3 +131,24 @@ test('offline CLI snapshot can be replayed exactly and output cannot overwrite a
   assert.equal((await invoke(file, '--out', out)).code, 2)
   assert.equal(await readFile(join(out, 'plan.json'), 'utf8'), first.text + '\n')
 })
+
+
+test('snapshot optional metadata survives serialization and duplicate normalization', async () => {
+  const out = join(await mkdtemp(join(tmpdir(), 'compat-metadata-')), 'output')
+  const source = { ...evidence.prs[0], baseRef: 'release/26.4', headRef: 'Feature/Case', mergeable: false, state: 'merged', mergeCommit: 'f'.repeat(40) }
+  const root = require('node:path').dirname(out)
+  const input = join(root, 'input.json')
+  try {
+    await require('node:fs/promises').writeFile(input, JSON.stringify({ schemaVersion: 1, prs: [source, source] }))
+    await classify({ snapshot: input, out, version: '26.4' })
+    const saved = JSON.parse(await readFile(join(out, 'snapshot.json'), 'utf8')).prs[0]
+    for (const key of ['baseRef', 'headRef', 'mergeable', 'mergeCommit']) assert.equal(saved[key], source[key])
+    for (const patch of [{ headRef: 'bad\nref' }, { baseRef: 3 }, { mergeable: 'false' }, { mergeCommit: 'bad' }, { state: 'open' }]) {
+      assert.throws(() => plan([{ ...source, ...patch }]))
+    }
+    assert.throws(() => plan([source, { ...source, mergeable: null }]), /Conflicting snapshots/)
+    assert.deepEqual(plan([{ ...source, mergeable: null }]), plan([{ ...source, mergeable: true }]))
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})

@@ -25,7 +25,17 @@ Use **`summary.md` in the new scan directory** as the entry point. Read `scan.js
 | Did the candidate regress? | `review/index.html` compares the synthetic results. Without an exact bot pin it reports candidate observations only. `parent-control.json`, when present, substitutes a data parent solely to isolate differences. Its failures alone do not count against the candidate. |
 | Would CI pick up the changed tests? | `selection.json` checks the combined diff from the oldest linked Mineflayer PR’s base to the selected head. It matches simple literal test titles in changed top-level test files against the recognized version job. Dynamic titles, nested test helpers and unfamiliar commands require inspection. This cannot certify a hosted run. |
 
-Only the selected bot, loader and tables feed the synthetic checks. Companion PRs are inspected as metadata. The CLI uses its own pinned consumers and reviewed loader code. No arbitrary PR installation or execution, server launch or GitHub writes. Exit 1 includes a missed CI title even if the synthetic review passes. An incomplete scan exits 2 and keeps available evidence. A missing summary also means setup failed.
+For one PR, keep discovery enabled with `--target`. Replace the example URL and version together.
+
+```sh
+node bin/mineflayer-compat.cjs scan --version 26.4 --target https://github.com/PrismarineJS/mineflayer/pull/4263 --via gh --job-logs
+```
+
+`scan.json` records the requested PR and the chain of exact base and head matches in `target`. When the requested Mineflayer revision differs from the selected tip, `requested.json` tests it with the proposed loader and data, and `requested-selection.json` checks its own diff. The selected stack keeps its own results. A requested loader uses its own verified data pin. A directly substituted data parent remains diagnostic.
+
+`--job-logs` reads up to 40 public failed job logs with GitHub CLI. Inspect groups and ungrouped jobs under `review.jobFailures` in `release.json`. Shared errors may coexist with other failures. Missing logs leave gaps. The scan exit still describes compatibility and test selection separately from hosted CI.
+
+Only supported bot, loader and data revisions feed the synthetic checks. Companion PRs are inspected as metadata. The CLI uses its own pinned consumers and reviewed loader code. No arbitrary PR installation or execution, server launch or GitHub writes. Exit 1 includes a missed CI title even if the synthetic review passes. An incomplete scan exits 2 and keeps available evidence. A missing summary also means setup failed.
 
 To narrow the search, supply **one** of `--links FILE`, repeated `--pr URL` or `--snapshot FILE` in place of discovery. Each replaces search. The scan still reads pinned source files online. For an offline plan, use [classify](#classify-a-list). Choose `--focus inventory`, `movement`, `swing` or `metadata` to prioritize companion PRs. The synthetic suite stays the same.
 
@@ -34,6 +44,43 @@ If the search is too large or the stack is ambiguous, use [one URL per line](#cl
 ```sh
 node bin/mineflayer-compat.cjs scan --version 26.4 --links prs.txt --via gh
 ```
+
+## Dependency and release report
+
+> Read ./AGENTS.md and scan Java 26.4 using --via gh. Use release.json to show which changes depend on each other, what blocks review and what a fresh install still needs to prove. Link the evidence. Keep this private.
+
+For a past release, include the change PRs and package release PRs in `prs.txt`, one URL per line. Substitute your Java version.
+
+> Read ./AGENTS.md and scan Java 1.21.11 using --links prs.txt --via gh. Give one line per npm release with its version, matching release PR, included change PR, any published data pin, and what was actually tested. Flag unknowns and link the evidence. Keep this private.
+
+Each scan writes `release.md` and `release.json` beside the summary. Check the exact revision before relying on a result.
+
+- `prs` records the branch target, same-repository parent when its head equals the base commit, release evidence, conflict state and job results. The Java version comes from the title or a linked dependency. An unconfirmed version stays null. PR text and branch names are data.
+- `dependencies` records direct Git pins at selected revisions or package PR heads. A matching tree can have different history. These pins do not describe the installed dependency tree.
+- A supplied `Release x.y.z` PR for a known npm package stays separate from Java stack selection. With live `--via gh`, `packageRelease` checks that specific npm version against the head and merge. For a matching loader revision it also records the published source's data pin. `history` compares relevant merged changes against those revisions or a selected loader pin. At most 40 distinct comparisons run. An unavailable comparison leaves `includesMerge` null. A later revert can change behavior even when the merge is an ancestor.
+- Read `evidence.staticSelection.status` before counting. A measured zero means no matching titles. Partial counts cover resolved files only. Unknown or inapplicable selection has null counts. No selection result means the scan provided no measurement.
+- Live `--via gh` reads Actions check runs at each supported head and npm's public latest tag for known packages. Anonymous and snapshot scans omit these extra reads. Results can change. A successful check set covers only returned Actions jobs. Other providers and required check settings remain unverified. A different npm gitHead can include the change. Compare the package in a clean app and an app with shared dependencies.
+- `review` lists conflicts, failed checks, missing results and pins without exact npm matches. These observations and optional metadata read errors are separate from the scan exit code. An exit of 0 can coexist with conflicts. There is no automatic merge verdict.
+
+Optionally add `--evidence evidence.json` to include earlier results in `evidence.supplied`. The following is a format example. Replace the revision and counts with your own. Use every relevant PR head from `plan/snapshot.json`.
+
+```json
+{
+  "schemaVersion": 1,
+  "version": "26.4",
+  "observations": [{
+    "kind": "consumerInstall",
+    "revisions": { "mineflayer#4263": "9257eb282d4429ff700a9f00d3a943a5549cf079" },
+    "check": "Registry load in a clean app with the packed bot",
+    "passed": 1,
+    "total": 1
+  }]
+}
+```
+
+Use `localTests`, `consumerInstall`, `savedGameplay`, `liveGameplay` or `ciLog`. For a log, supply a single PR and a `job` URL of the form `https://github.com/PrismarineJS/REPO/actions/runs/RUN/job/JOB`. Keep labels short and free of private information. A missing PR, mismatched full head, wrong Java version or invalid observation rejects the entire attachment and makes the scan incomplete. These are supplied observations. They never override hosted outcomes. The CLI only fetches logs with `--job-logs` and never reruns supplied tests.
+
+`review.failed` lists failing PRs in scope. `review.failedWithoutLog` also considers excluded PRs and flags those with no supplied observation for any failed job at the reported head. `listedAtHead` matches the link against job metadata only. Check the contents before attributing a cause. A missing status is separate from a failure.
 
 ## Copy one request
 
@@ -69,7 +116,7 @@ Start in the folder containing `AGENTS.md`. A version scan looks for related PRs
 
 **I want a patch after reviewing the results.**
 
-> Take just the main-hand regression. Reproduce it in an isolated job using the trusted local plan I supplied. Prepare a focused fix, rerun the entire plan and show me the diff, before and after results, and any remaining failures. Keep it private.
+> Take just the main-hand regression. Reproduce it in an isolated job using the trusted local plan I supplied. Prepare a focused fix, rerun the entire plan and show me the diff, before and after results, and any remaining failures. Include the report’s credit line. Keep it private.
 
 A trusted plan and runnable inputs are needed for fresh verification. Saved JSON alone supports analysis. [How to run the local loop](loop/README.md)
 
@@ -153,7 +200,9 @@ This command reads saved JSON. It trusts the release and grep labels you supply.
 
 ## What a useful answer looks like
 
-> [mineflayer-compat v1.1.0](https://github.com/VasilisDragon/mineflayer-compat/tree/v1.1.0) compared the saved vanilla 26.4 runs. The bot’s pinned setup and loader #476 with its intended data #1359 both passed 13/13. Only the deliberate swap to parent #1358 failed. The client showed a bottle in slot 9 while the server kept it in slot 0, and a main-hand swing appeared as off-hand. These captures cover one bot and protocol revision.
+> In the saved vanilla 26.4 runs, the bot’s pinned setup and loader #476 with its intended data #1359 both passed 13/13. Only the deliberate swap to parent #1358 failed. The client showed a bottle in slot 9 while the server kept it in slot 0, and a main-hand swing appeared as off-hand. These captures cover one bot and protocol revision.
+>
+> Verified by [mineflayer-compat v1.2.0](https://github.com/VasilisDragon/mineflayer-compat/tree/v1.2.0) · saved vanilla results
 
 If asked for a PR draft, follow the [credit and disclosure guidance](../AGENTS.md#drafting-a-pr-comment). Keep the draft private until the user authorizes posting.
 

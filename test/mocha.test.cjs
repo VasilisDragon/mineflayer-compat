@@ -27,6 +27,8 @@ test('an empty filter with zero failures still exposes uncovered tests', () => {
   candidate.filtered[0].grep = '26.4v'
   const result = evaluate(candidate)
   assert.equal(result.exitCode, 1)
+  assert.match(result.creditMarkdown, /^Verified by \[mineflayer-compat v.* · local Mocha results$/)
+  assert.ok(renderMocha(result).endsWith(result.creditMarkdown))
   assert.deepEqual(result.candidate.unselected, ['main swing', 'off swing'])
   assert.match(result.summary, /2\/2 passed unfiltered · 0\/2 titles selected .*26\.4v.*selection gap/)
   assert.match(renderMocha(result), /Hosted CI execution is unverified/)

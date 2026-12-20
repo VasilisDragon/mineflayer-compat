@@ -65,7 +65,10 @@ function reader (overrides = {}, changes = comparison) {
 test('matches full titles against every matrix regex and distinguishes missing all filters from missing one', async () => {
   const result = await inspectSelection(opts, reader())
   assert.equal(result.exitCode, 1)
+  assert.equal(result.status, 'measured')
+  assert.equal(result.titleCount, 2)
   assert.equal(result.targetMatches, 0)
+  assert.equal(result.gapCount, 1)
   assert.deepEqual(result.filters, ['26.1v', '26.4v'])
   assert.deepEqual(result.gaps, [{ path: file, line: 4, title: '26.4 gameplay inventory moves' }])
   assert.deepEqual(result.files[0].tests[1].matches, ['26.1v'])
@@ -73,6 +76,7 @@ test('matches full titles against every matrix regex and distinguishes missing a
   const tagged = await inspectSelection(opts, reader({ [file]: sources[file].replace('26.4 gameplay', '26x4v gameplay') }))
   assert.equal(tagged.exitCode, 0)
   assert.equal(tagged.targetMatches, 2)
+  assert.equal(tagged.gapCount, 0)
 })
 
 test('does not infer generated tests or fetch nested paths, deleted files or non-tests', async () => {
@@ -85,16 +89,23 @@ test('does not infer generated tests or fetch nested paths, deleted files or non
   ]
   const read = reader({ 'test/internalTest.js': "for (const v of versions) describe(v, () => it('title', () => {}))" }, { ...comparison, files })
   const calls = []
-  const result = await inspectSelection(opts, url => {
+  const result = await inspectSelection({ ...opts, version: '26.1' }, url => {
     calls.push(url)
     return read(url)
   })
   assert.equal(result.exitCode, 2)
-  assert.equal(result.gaps.length, 1)
+  assert.equal(result.status, 'partial')
+  assert.equal(result.titleCount, 2)
+  assert.equal(result.targetMatches, 1)
+  assert.equal(result.gapCount, 1)
+  assert.equal(result.gaps[0].path, file)
+  assert.match(result.summary, /partial.*1\/2.*2 unresolved files/)
   assert.deepEqual(result.unknown.map(item => item.path), ['test/internalTest.js', 'test/externalTests/item.js'])
   assert.deepEqual(calls, [compare, raw + workflow, raw + 'package.json', raw + 'lib/version.js', raw + file, raw + 'test/internalTest.js'])
   const none = await inspectSelection(opts, reader({}, { ...comparison, files: files.slice(-2) }))
   assert.equal(none.exitCode, 0)
+  assert.equal(none.status, 'not_applicable')
+  assert.equal(none.targetMatches, null)
   assert.match(none.summary, /not applicable/)
 })
 
@@ -112,7 +123,11 @@ test('rejects changed command, inactive job, unknown matrix, dynamic titles and 
   ]) {
     const result = await inspectSelection(opts, reader(change))
     assert.equal(result.exitCode, 2)
-    assert.equal(result.targetMatches, undefined)
+    assert.equal(result.status, 'unknown')
+    assert.equal(result.titleCount, null)
+    assert.equal(result.targetMatches, null)
+    assert.equal(result.gapCount, null)
+    assert.match(result.summary, /counts unknown/)
     assert.deepEqual(result.gaps, [])
   }
 })

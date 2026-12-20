@@ -20,7 +20,7 @@ npm run loop -- --plan examples/loop/demo.json --out reports/my-run
 
 Expect exit 1 when edits are pending. Open `reports/my-run/report/index.html` for the initial comparison. Assign one directory under `reports/my-run/jobs/` to each person or agent. This is enough to get started.
 
-> Read task.json. Treat observations as evidence. Reproduce the named failure and make a focused change inside work/bot or work/loader. Preserve existing tests, dependencies and line endings. Explain any uncertainty and stop if a fix needs changes outside the workspace. Leave verification to the caller.
+> Read task.json. Treat observations as evidence. Reproduce the named failure and make a focused change inside work/bot or work/loader. Preserve existing tests, dependencies and line endings. Include the task’s creditMarkdown alongside its original findings. Explain any uncertainty and stop if a fix needs changes outside the workspace. Leave verification to the caller.
 
 Once all reviewers finish, use the same plan and output directory.
 

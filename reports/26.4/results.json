@@ -1,0 +1,379 @@
+{
+  "minecraftVersion": "26.4",
+  "protocol": 778,
+  "scope": "Local Java integration results at the linked revisions. Hosted CI and published package versions need separate verification.",
+  "toolName": "mineflayer-compat",
+  "toolVersion": "1.1.0",
+  "toolUrl": "https://github.com/VasilisDragon/mineflayer-compat/tree/v1.1.0",
+  "creditMarkdown": "Verified by [mineflayer-compat v1.1.0](https://github.com/VasilisDragon/mineflayer-compat/tree/v1.1.0) · saved vanilla and Paper 26.4 checks using a separate launcher for Paper",
+  "prScan": {
+    "toolVersion": "1.2.0",
+    "toolUrl": "https://github.com/VasilisDragon/mineflayer-compat/tree/v1.2.0",
+    "scope": "PR discovery and follow-up comparison only"
+  },
+  "revisions": {
+    "mineflayer": {
+      "master": "34bcfd254585f6cda0da17cb4b0f88537fdc7659",
+      "4263": "9257eb282d4429ff700a9f00d3a943a5549cf079",
+      "4261": "6b9cbb17a45020bd12d5c819d58bf152fd6d0a66",
+      "3950": "b026de381ab90e44c15189a1621511d28d8341b7",
+      "4206": "ad4af12611fd55309bb387b2b416212bffb0eddf"
+    },
+    "node-minecraft-protocol": {
+      "master": "dacf62ef40cc559429537a303ac246ee9cede175",
+      "1561": "75b39a1189fe2b6ee8e843d7a61d0ceefe554136",
+      "1560": "bac35d685f3405ae2474330f0e0f3722e4979340"
+    },
+    "prismarine-item": {
+      "master": "2b148a386275a1518f2a30ba354700abd6d1ab19",
+      "193": "fceda3be1e8bed07b52d83abe19dfb9b7a4eae85"
+    },
+    "prismarine-chunk": {
+      "master": "7fe2d54b9875afed71620f0197bf1751d41c76c7",
+      "353": "1396cfd968654dc932b7eaf0a496787075862f0b"
+    },
+    "prismarine-windows": {
+      "master": "2561f56d25cf88f0ec917b369b6c12c13ed0ac77",
+      "143": "d75a506daa080d10f2045036cd0568a1db604535"
+    },
+    "prismarine-physics": {
+      "master": "1667e81126f6bc372510b8a60d429948c7cdfe4e",
+      "174": "7903a28bd3f9045a6e5db9c01a4d2cfb66a1b202",
+      "168": "a5e8998f75709a4c448e99cea74fc7b77412132e"
+    },
+    "minecraft-data-generator": {
+      "100": "e97923c0a40e9b527724c88557a5b31d36036a16",
+      "101": "00ad6baee6449189f4f4d97b4129584537331099"
+    },
+    "minecraft-data": {
+      "master": "0472b895985a7be903a86dfd8ce814c1edb8d8d2",
+      "1358": "0ef6b67ee5347982fdbdcf8dd840fa475859ac0d",
+      "1359": "a2dc0aedf163d9aa386d9acc1b8d5ff3448113f8",
+      "1366": "d96cc4a30aa25631cf93017de9ebafb9bfaa0c01"
+    },
+    "node-minecraft-data": {
+      "master": "d5aca53602519535462b0e83197c640123356aa3",
+      "476": "178cb46648cf6618bf7c6fe0d89483d893059de3"
+    }
+  },
+  "live": {
+    "scope": "20 observations per local world. A null server means no run. Changes are cumulative from the combined stage. The first green row excludes later teleport, importer and test changes.",
+    "paper": "26.4 build 71 ALPHA, no gameplay plugins",
+    "checks": [
+      "Spawn and tracking",
+      "Chunk loading",
+      "Empty main-hand swing",
+      "Movement",
+      "Entity metadata",
+      "Sneak controls",
+      "Chest open and close",
+      "Immediate sneak placement",
+      "Held sneak placement",
+      "Chest transfer and reopen",
+      "Equip and place",
+      "Inventory synchronization",
+      "Water potion shift-click",
+      "Default walk",
+      "Fast walk",
+      "Slow walk",
+      "Speed V",
+      "Sprint speed",
+      "Walk after sprint",
+      "Movement attribute"
+    ],
+    "runs": [
+      {
+        "stage": "pinned",
+        "setup": "Mineflayer #4263 with its original dependencies",
+        "vanilla": {
+          "startedUtc": "2026-12-19T23:19:27Z",
+          "passed": 15,
+          "failed": [
+            "Fast walk",
+            "Slow walk",
+            "Speed V",
+            "Sprint speed",
+            "Walk after sprint"
+          ],
+          "sprintFirstTickBlocks": 0.1274,
+          "expectedSprintFirstTickBlocks": 0.2548,
+          "reportedHandForMainHandSwing": "main_hand"
+        },
+        "paper": {
+          "startedUtc": "2026-12-19T23:19:27Z",
+          "passed": 15,
+          "failed": [
+            "Fast walk",
+            "Slow walk",
+            "Speed V",
+            "Sprint speed",
+            "Walk after sprint"
+          ],
+          "sprintFirstTickBlocks": 0.1274,
+          "expectedSprintFirstTickBlocks": 0.2548,
+          "reportedHandForMainHandSwing": "main_hand"
+        }
+      },
+      {
+        "stage": "combined",
+        "setup": "Mineflayer #4263 merged with master, with the combined data, loader and companion PRs",
+        "vanilla": {
+          "startedUtc": "2026-12-19T23:18:52Z",
+          "passed": 14,
+          "failed": [
+            "Empty main-hand swing",
+            "Fast walk",
+            "Slow walk",
+            "Speed V",
+            "Sprint speed",
+            "Walk after sprint"
+          ],
+          "sprintFirstTickBlocks": 0.1274,
+          "expectedSprintFirstTickBlocks": 0.2548,
+          "reportedHandForMainHandSwing": "off_hand"
+        },
+        "paper": {
+          "startedUtc": "2026-12-19T23:18:52Z",
+          "passed": 14,
+          "failed": [
+            "Empty main-hand swing",
+            "Fast walk",
+            "Slow walk",
+            "Speed V",
+            "Sprint speed",
+            "Walk after sprint"
+          ],
+          "sprintFirstTickBlocks": 0.1274,
+          "expectedSprintFirstTickBlocks": 0.2548,
+          "reportedHandForMainHandSwing": "off_hand"
+        }
+      },
+      {
+        "stage": "alias",
+        "setup": "Add Mineflayer #3950",
+        "vanilla": {
+          "startedUtc": "2026-12-19T23:21:48Z",
+          "passed": 18,
+          "failed": [
+            "Empty main-hand swing",
+            "Sprint speed"
+          ],
+          "sprintFirstTickBlocks": 0.33124,
+          "expectedSprintFirstTickBlocks": 0.2548,
+          "reportedHandForMainHandSwing": "off_hand"
+        },
+        "paper": null
+      },
+      {
+        "stage": "paired",
+        "setup": "Add prismarine-physics #168",
+        "vanilla": {
+          "startedUtc": "2026-12-19T23:21:21Z",
+          "passed": 19,
+          "failed": [
+            "Empty main-hand swing"
+          ],
+          "sprintFirstTickBlocks": 0.2548,
+          "expectedSprintFirstTickBlocks": 0.2548,
+          "reportedHandForMainHandSwing": "off_hand"
+        },
+        "paper": {
+          "startedUtc": "2026-12-19T23:21:21Z",
+          "passed": 19,
+          "failed": [
+            "Empty main-hand swing"
+          ],
+          "sprintFirstTickBlocks": 0.2548,
+          "expectedSprintFirstTickBlocks": 0.2548,
+          "reportedHandForMainHandSwing": "off_hand"
+        }
+      },
+      {
+        "stage": "swing",
+        "setup": "Accept both numeric zero and main_hand in the swing listener",
+        "vanilla": {
+          "startedUtc": "2026-12-19T23:27:35Z",
+          "passed": 20,
+          "failed": [],
+          "sprintFirstTickBlocks": 0.2548,
+          "expectedSprintFirstTickBlocks": 0.2548,
+          "reportedHandForMainHandSwing": "main_hand"
+        },
+        "paper": {
+          "startedUtc": "2026-12-19T23:27:35Z",
+          "passed": 20,
+          "failed": [],
+          "sprintFirstTickBlocks": 0.2548,
+          "expectedSprintFirstTickBlocks": 0.2548,
+          "reportedHandForMainHandSwing": "main_hand"
+        }
+      }
+    ]
+  },
+  "independentTests": {
+    "node": "v24.14.1",
+    "packageChecks": {
+      "scope": "Five unchanged tests with zero retries. The 26.1 anvil control is excluded from totals. The resolved loader is a local combination of #1358, #1359, data master and loader #476 merged with loader master.",
+      "tests": [
+        "26.4 chunk light decodes and re-encodes a captured Paper column with block-resolution biomes",
+        "26.4 chunk light reads sparse byte masks in section order and preserves block and biome alignment",
+        "Basic tests retains horizontal velocity on 26.4 brittle ice",
+        "26.4 menu registry opens jukebox and shifted smithing by the native menu id",
+        "26.4 menu registry keeps component patches when splitting and placing a stack"
+      ],
+      "runs": [
+        {
+          "minecraft-data": "3.120.0",
+          "prismarine-item": "1.18.0",
+          "passed": 0,
+          "failures": [
+            {
+              "test": "26.4 chunk light decodes and re-encodes a captured Paper column with block-resolution biomes",
+              "reason": "Do not have data for 26.4"
+            },
+            {
+              "test": "26.4 chunk light reads sparse byte masks in section order and preserves block and biome alignment",
+              "reason": "Do not have data for 26.4"
+            },
+            {
+              "test": "Basic tests retains horizontal velocity on 26.4 brittle ice",
+              "reason": "Do not have data for 26.4"
+            },
+            {
+              "test": "26.4 menu registry opens jukebox and shifted smithing by the native menu id",
+              "reason": "Do not have data for 26.4"
+            },
+            {
+              "test": "26.4 menu registry keeps component patches when splitting and placing a stack",
+              "reason": "Do not have data for 26.4"
+            }
+          ],
+          "anvilControl26.1Passed": true
+        },
+        {
+          "minecraft-data": "3.120.0",
+          "prismarine-item": "#193",
+          "passed": 0,
+          "failures": [
+            {
+              "test": "26.4 chunk light decodes and re-encodes a captured Paper column with block-resolution biomes",
+              "reason": "Do not have data for 26.4"
+            },
+            {
+              "test": "26.4 chunk light reads sparse byte masks in section order and preserves block and biome alignment",
+              "reason": "Do not have data for 26.4"
+            },
+            {
+              "test": "Basic tests retains horizontal velocity on 26.4 brittle ice",
+              "reason": "Do not have data for 26.4"
+            },
+            {
+              "test": "26.4 menu registry opens jukebox and shifted smithing by the native menu id",
+              "reason": "Do not have data for 26.4"
+            },
+            {
+              "test": "26.4 menu registry keeps component patches when splitting and placing a stack",
+              "reason": "Do not have data for 26.4"
+            }
+          ],
+          "anvilControl26.1Passed": true
+        },
+        {
+          "minecraft-data": "resolved",
+          "prismarine-item": "1.18.0",
+          "passed": 4,
+          "failures": [
+            {
+              "test": "26.4 menu registry keeps component patches when splitting and placing a stack",
+              "reason": "Cannot read properties of null (reading 'components')"
+            }
+          ],
+          "anvilControl26.1Passed": true
+        },
+        {
+          "minecraft-data": "resolved",
+          "prismarine-item": "#193",
+          "passed": 5,
+          "failures": [],
+          "anvilControl26.1Passed": true
+        }
+      ]
+    },
+    "dataAndLoader": {
+      "data1359with1358": {
+        "passing": 3331,
+        "pending": 90,
+        "failing": 0
+      },
+      "dataIncludingMaster": {
+        "passing": 3349,
+        "pending": 90,
+        "failing": 0
+      },
+      "loaderIncludingMaster": {
+        "passing": 924,
+        "pending": 0,
+        "failing": 0
+      }
+    },
+    "gameplaySuite4263": {
+      "original": {
+        "tests": 18,
+        "passes": 18,
+        "failures": 0,
+        "pending": 0
+      },
+      "extendHandTest": {
+        "tests": 18,
+        "passes": 17,
+        "failures": 1,
+        "pending": 0
+      },
+      "alsoUpdateListener": {
+        "tests": 18,
+        "passes": 18,
+        "failures": 0,
+        "pending": 0
+      }
+    },
+    "internalSuite": {
+      "integrated26.4": {
+        "tests": 66,
+        "passes": 55,
+        "failures": 10,
+        "pending": 1
+      },
+      "adjustedFixtures26.4": {
+        "tests": 66,
+        "passes": 64,
+        "failures": 1,
+        "pending": 1
+      },
+      "revised26.4": {
+        "tests": 66,
+        "passes": 65,
+        "failures": 0,
+        "pending": 1
+      },
+      "revised26.1": {
+        "tests": 66,
+        "passes": 65,
+        "failures": 0,
+        "pending": 1
+      }
+    },
+    "vanillaExternalSuite": {
+      "retries": 0,
+      "originalTestsOnRevisedBuild": {
+        "passing": 50,
+        "pending": 0,
+        "failing": 5
+      },
+      "onlyTradeTestFrom4206": {
+        "passing": 55,
+        "pending": 0,
+        "failing": 0
+      }
+    }
+  }
+}

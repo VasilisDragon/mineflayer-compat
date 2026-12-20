@@ -2,7 +2,7 @@
 
 Find out which Mineflayer, loader and data revisions belong together, what changed for the bot, and which tests CI might miss. Run locally with Node.js 24 or newer. The CLI uses deterministic checks. An AI agent is optional.
 
-**[View the saved 26.4 comparison](docs/index.html)** · [Example requests](examples/requests.md) · [Source](https://github.com/VasilisDragon/mineflayer-compat)
+**[26.4 integration results](reports/26.4/README.md)** · [Saved 26.4 comparison](docs/index.html) · [Example requests](examples/requests.md) · [Source](https://github.com/VasilisDragon/mineflayer-compat)
 
 Download the source and open `docs/index.html` locally to see the evidence without installing anything. For the commands below, start in the extracted project folder.
 

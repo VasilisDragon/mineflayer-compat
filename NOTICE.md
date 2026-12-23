@@ -1,4 +1,4 @@
-Live data fingerprints are computed from the local installation. No additional protocol data or server recordings are bundled.
+Live data fingerprints come from the local installation. The source examples include selected JSON observations from local runs. The package does not bundle server jars or full traffic recordings.
 
 The event listener excerpts in lib/swing.cjs are adapted from Mineflayer 4.39.1 and Mineflayer PR #4263 at 9257eb282d4429ff700a9f00d3a943a5549cf079. The following notice applies to those excerpts.
 

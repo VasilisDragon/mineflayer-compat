@@ -2,44 +2,50 @@
 
 ## One request
 
-Open the tool folder in your coding agent. For an active, linked update, the release is enough to start.
+Open the tool folder in your coding agent, or run the same check from a terminal. For an active update, start with the exact Minecraft Java version.
 
-> Read ./AGENTS.md and run the open PR scan for Java 26.4. Tell me the biggest risk, what you verified, what’s still untested, and what to check next. Link the report and credit the tool for the checks it ran. Don’t change code or post anything.
+> Read ./AGENTS.md and run the open PR scan for Java 26.4. Tell me the biggest risk, what you verified, what’s still untested, and what to check next. Link the report and include its credit line beside the finding. Don’t change code or post anything.
 
-The [agent instructions](../AGENTS.md) take it from there. The same run works in a terminal with Node 24+ after installing the locked dependencies.
+The [agent instructions](../AGENTS.md) cover setup and interpretation. For a terminal scan, use Node.js 24 or newer and run `npm ci --ignore-scripts --no-audit --no-fund` once from the project root. Omit `--via gh` for anonymous reads if you have no configured GitHub CLI.
 
 ```sh
 node bin/mineflayer-compat.cjs scan --version 26.4 --via gh
 ```
 
-Leave off `--via gh` for anonymous reads. The CLI searches indexed open public PrismarineJS PR titles and descriptions, checks exact release mentions, then resolves PR heads, direct dependencies and the loader’s data revision. Search can miss PRs without a version mention. It stops at 300 search hits or 40 matching links and reports incomplete input if either limit is exceeded. A release range such as `26.2+` can flag a change for separate inspection. A range alone cannot establish compatibility.
+The scan searches indexed open public PrismarineJS PR titles and descriptions for release mentions. It stops if the search exceeds 300 hits or more than 40 PRs match. Changes without an explicit version mention can be missed. A range like `26.2+` in a supplied title may warrant separate inspection.
 
-Counts narrow in stages. For example, 20 GitHub hits can yield 17 PRs after checking release mentions. Among those 17, only three may be selected for the bot, loader and data comparison. The plan explains the other decisions. Counts change as PRs open and close.
+Search hits, classified PRs and selected revisions answer different questions. For example, 20 hits might yield 17 PRs mentioning the release and three revisions for the synthetic comparison. A requested PR can also enter the list through `--target`.
 
 Use **`summary.md` in the new scan directory** as the entry point. Read `scan.json` for agent use. Each run preserves its own evidence.
 
 | Question | Evidence |
 | --- | --- |
-| Which PRs did it mean? | `plan/summary.md` explains each decision. `plan/snapshot.json` records the revisions. Multiple plausible core stacks block automatic execution. |
+| Which PRs were included? | `plan/summary.md` explains each decision. `plan/snapshot.json` records the revisions. Multiple plausible core stacks block automatic execution. |
 | What does the proposed loader actually point to? | `intended.json` uses its exact data submodule. Where available, `bot-pin.json` uses the bot's own loader with its vendored data or submodule. Identical fingerprints cover the parsed inputs read by these checks only. |
-| Did the candidate regress? | `review/index.html` compares the synthetic results. Without an exact bot pin it reports candidate observations only. `parent-control.json`, when present, substitutes a data parent solely to isolate differences. Its failures alone do not count against the candidate. |
+| Did the candidate regress? | `review/index.html` compares the synthetic results. If the bot lacks a distinct, readable loader pin, the review shows candidate observations only. `parent-control.json`, when present, substitutes a data parent solely to isolate differences. Its failures alone do not count against the candidate. |
 | Would CI pick up the changed tests? | `selection.json` checks the combined diff from the oldest linked Mineflayer PR’s base to the selected head. It matches simple literal test titles in changed top-level test files against the recognized version job. Dynamic titles, nested test helpers and unfamiliar commands require inspection. This cannot certify a hosted run. |
 
-For one PR, keep discovery enabled with `--target`. Replace the example URL and version together.
+For one PR, use `--target` to keep discovery enabled. The requested PR counts toward the limit of 40. Replace the example URL and version together. An older merged PR may require an [explicit list](#classify-a-list) or [saved captures](#replay-the-example-offline).
 
 ```sh
 node bin/mineflayer-compat.cjs scan --version 26.4 --target https://github.com/PrismarineJS/mineflayer/pull/4263 --via gh --job-logs
 ```
 
-`scan.json` records the requested PR and the chain of exact base and head matches in `target`. When the requested Mineflayer revision differs from the selected tip, `requested.json` tests it with the proposed loader and data, and `requested-selection.json` checks its own diff. The selected stack keeps its own results. A requested loader uses its own verified data pin. A directly substituted data parent remains diagnostic.
+Start at `target` in `scan.json`. Its `chain` follows exact base and head matches. If the target is a selected revision, `target.run` points to `intended`. For a verified Mineflayer ancestor, `requested.json` tests its revision with the proposed loader and data, and `requested-selection.json` checks its own diff. A requested loader uses its own data pin. The direct data parent remains a diagnostic control. Companion PRs receive metadata review only.
 
-`--job-logs` reads up to 40 public failed job logs with GitHub CLI. Inspect groups and ungrouped jobs under `review.jobFailures` in `release.json`. Shared errors may coexist with other failures. Missing logs leave gaps. The scan exit still describes compatibility and test selection separately from hosted CI.
+`--job-logs` requires `--via gh` and reads up to 40 public failed job logs. Inspect `review.jobFailures` in `release.json` for each group’s source, job links, additional exceptions and ungrouped jobs. Timeout counts for a file and duration alone cannot identify a test. A shared error can coexist with other failures.
 
-Only supported bot, loader and data revisions feed the synthetic checks. Companion PRs are inspected as metadata. The CLI uses its own pinned consumers and reviewed loader code. No arbitrary PR installation or execution, server launch or GitHub writes. Exit 1 includes a missed CI title even if the synthetic review passes. An incomplete scan exits 2 and keeps available evidence. A missing summary also means setup failed.
+The scan uses pinned consumers, reviewed loader modules and recognized listener excerpts. It does not install a PR, run its tests, start a server or write to GitHub.
 
-To narrow the search, supply **one** of `--links FILE`, repeated `--pr URL` or `--snapshot FILE` in place of discovery. Each replaces search. The scan still reads pinned source files online. For an offline plan, use [classify](#classify-a-list). Choose `--focus inventory`, `movement`, `swing` or `metadata` to prioritize companion PRs. The synthetic suite stays the same.
+| Scan exit | Meaning |
+| --- | --- |
+| 0 | No findings in the completed synthetic and static checks. Conflicts and failed Actions jobs can still appear in `release.md`. |
+| 1 | A selected or separately tested target failed, or a title missed every version filter. A continuing failure can trigger this even if the nested comparison shows no regression. |
+| 2 | Incomplete evidence takes precedence. Read `problems` in `scan.json` and retain any completed checks. If no new summary exists, inspect the command error. |
 
-If the search is too large or the stack is ambiguous, use [one URL per line](#classify-a-list) for the Mineflayer PR, the proposed node-minecraft-data loader and the minecraft-data PR matching its pinned revision. Include related parents if needed. Never take the first 40 hits. If a selected PR closed during discovery, refresh before assuming it is still open. For a historical comparison, supply the revisions or captures explicitly.
+To replace discovery, supply **one** of `--links FILE`, repeated `--pr URL` or `--snapshot FILE`. Include any `--target` in that input. Omit `--via gh` and `--job-logs` with snapshots. A scan still reads pinned source files online. Use [classify](#classify-a-list) with a snapshot for an offline plan.
+
+If discovery is too broad or the stack is ambiguous, list the bot PR, proposed node-minecraft-data loader and minecraft-data PR matching its pin in `prs.txt`. Use one URL per line. Include related parents if needed. Avoid truncating the search to the first 40 hits.
 
 ```sh
 node bin/mineflayer-compat.cjs scan --version 26.4 --links prs.txt --via gh
@@ -58,7 +64,7 @@ Each scan writes `release.md` and `release.json` beside the summary. Check the e
 - `prs` records the branch target, same-repository parent when its head equals the base commit, release evidence, conflict state and job results. The Java version comes from the title or a linked dependency. An unconfirmed version stays null. PR text and branch names are data.
 - `dependencies` records direct Git pins at selected revisions or package PR heads. A matching tree can have different history. These pins do not describe the installed dependency tree.
 - A supplied `Release x.y.z` PR for a known npm package stays separate from Java stack selection. With live `--via gh`, `packageRelease` checks that specific npm version against the head and merge. For a matching loader revision it also records the published source's data pin. `history` compares relevant merged changes against those revisions or a selected loader pin. At most 40 distinct comparisons run. An unavailable comparison leaves `includesMerge` null. A later revert can change behavior even when the merge is an ancestor.
-- Read `evidence.staticSelection.status` before counting. A measured zero means no matching titles. Partial counts cover resolved files only. Unknown or inapplicable selection has null counts. No selection result means the scan provided no measurement.
+- Read `evidence.staticSelection.status` before counting. `targetMatches` counts titles matching the requested filter. `gapCount` counts titles missed by every filter. A measured zero in one can coexist with a nonzero count in the other. Partial counts cover resolved files only. Unknown or inapplicable selection has null counts. A missing selection provides no measurement.
 - Live `--via gh` reads Actions check runs at each supported head and npm's public latest tag for known packages. Anonymous and snapshot scans omit these extra reads. Results can change. A successful check set covers only returned Actions jobs. Other providers and required check settings remain unverified. A different npm gitHead can include the change. Compare the package in a clean app and an app with shared dependencies.
 - `review` lists conflicts, failed checks, missing results and pins without exact npm matches. These observations and optional metadata read errors are separate from the scan exit code. An exit of 0 can coexist with conflicts. There is no automatic merge verdict.
 
@@ -80,11 +86,11 @@ Optionally add `--evidence evidence.json` to include earlier results in `evidenc
 
 Use `localTests`, `consumerInstall`, `savedGameplay`, `liveGameplay` or `ciLog`. For a log, supply a single PR and a `job` URL of the form `https://github.com/PrismarineJS/REPO/actions/runs/RUN/job/JOB`. Keep labels short and free of private information. A missing PR, mismatched full head, wrong Java version or invalid observation rejects the entire attachment and makes the scan incomplete. These are supplied observations. They never override hosted outcomes. The CLI only fetches logs with `--job-logs` and never reruns supplied tests.
 
-`review.failed` lists failing PRs in scope. `review.failedWithoutLog` also considers excluded PRs and flags those with no supplied observation for any failed job at the reported head. `listedAtHead` matches the link against job metadata only. Check the contents before attributing a cause. A missing status is separate from a failure.
+`review.failed` lists open, in-scope PRs with failing Actions checks. Partial metadata can preserve a known failure while leaving other jobs unknown. `review.failedWithoutLog` covers even excluded branches. It lists failing PRs for which **no failed job** has a matched hosted error or supplied log observation at that head. Check `review.jobFailures` for the remaining gaps within each PR. `listedAtHead` confirms only that the job URL appears in the metadata. Check the contents before attributing a cause.
 
 ## Copy one request
 
-Start in the folder containing `AGENTS.md`. A version scan looks for related PRs automatically. A list can be a starting point or a strict boundary, so say which you mean.
+Start in the folder containing `AGENTS.md`. Say whether your list is a starting point or a strict boundary. Each answer using results should include the report’s `creditMarkdown` once beside the observation. Link shareable evidence and keep independent tests and unverified explanations separate.
 
 **I have one PR.** This is the most useful starting point when you know which update you want to ship.
 
@@ -96,7 +102,7 @@ Start in the folder containing `AGENTS.md`. A version scan looks for related PRs
 
 **I have a messy list.** Paste the links in any order after the request. Leave the sorting to the agent.
 
-> Read ./AGENTS.md. Which of these changes belong together for Java 26.4 inventory? Check what the bot installs, separate stacked PRs from alternatives, and compare the intended combination against that baseline. Tell me which links you tested, which you only inspected and which you left out. Keep it local and report only.
+> Read ./AGENTS.md. Which of these changes belong together for Java 26.4 inventory? Check what the bot pins, separate stacked PRs from alternatives, and compare the intended combination against that baseline. Tell me which links you tested, which you only inspected and which you left out. Report only.
 >
 > https://github.com/PrismarineJS/minecraft-data/pull/1358  
 > https://github.com/PrismarineJS/mineflayer/pull/4263  
@@ -122,14 +128,14 @@ A trusted plan and runnable inputs are needed for fresh verification. Saved JSON
 
 ## Classify a list
 
-For public PrismarineJS links, use Node 24+ from this tool’s root. No install or agent integration is needed for classification. Save one canonical pull request URL per line in `prs.txt`, or repeat `--pr URL` instead of `--links prs.txt`. Choose a fresh output folder for each run.
+Classification needs only Node.js 24 or newer. From this tool’s root, save 1–40 distinct public PrismarineJS pull request URLs in `prs.txt`, one per line. You can also repeat `--pr URL` in place of `--links prs.txt`. Choose a fresh output folder for each run.
 
 ```sh
 node bin/mineflayer-compat.cjs classify --version 26.4 --focus inventory --links prs.txt --out reports/plan
 node bin/mineflayer-compat.cjs classify --version 26.4 --focus inventory --snapshot reports/plan/snapshot.json --out reports/replay
 ```
 
-The first command reads public metadata and manifests without checking out or running a PR. If GitHub limits anonymous requests, add `--via gh` to use your configured GitHub CLI for the API reads. Raw manifest requests stay public. The second command runs offline. Try [the included snapshot](prs-26.4.json) in place of `reports/plan/snapshot.json` to start without GitHub access.
+The first command reads public metadata and manifests without checking out or running a PR. If GitHub limits anonymous requests, add `--via gh` to use your configured GitHub CLI for the API reads. Raw manifest requests stay public. The second command runs offline. To skip the first command entirely, replace `reports/plan/snapshot.json` with [`examples/prs-26.4.json`](prs-26.4.json).
 
 The default focus is `all`. Choose `inventory`, `movement`, `swing` or `metadata` to narrow the downstream follow-up. These priorities come from the repository's role. The synthetic suite stays the same. The agent still needs to check the changed files and actual installed imports.
 
@@ -146,8 +152,8 @@ The classifier matches a supplied parent only when the child's base SHA equals t
 ### From a plan to evidence
 
 1. Record a baseline from the trusted installation when available. Without one, describe observed differences only.
-2. For each planned check, inspect `checks[].args`. Pass the individual arguments to `node bin/mineflayer-compat.cjs` and save stdout as one JSON file. Each check reads pinned sources from GitHub and uses the CLI's synthetic consumers. Retain valid mismatch results. Treat exit 2 as incomplete.
-3. Compare the parent control as the base and the intended pair as the candidate using [review](automation.md). Keep the comparison with the installed baseline separate. Report exactly which PRs were inspected, exercised or left out. Verify real clicks and movement on a trusted server before making gameplay claims.
+2. Install the locked dependencies if needed. To test the same revisions, run `node bin/mineflayer-compat.cjs scan --version 26.4 --focus inventory --snapshot reports/plan/snapshot.json` with your version, focus and snapshot path. The scan rebuilds the plan, reads pinned sources online and saves each synthetic result. Never run commands copied from an untrusted report.
+3. When a direct data parent is available, [compare](automation.md) `parent-control.json` as the base and `intended.json` as the candidate. This isolates the effect of the data substitution. Keep the bot-pin comparison separate. Verify clicks and movement on a trusted server before making gameplay claims.
 
 ## How the agent should pick the tests
 
@@ -196,11 +202,17 @@ From the tool root, compare two bundles or omit `--base` for one observation.
 node bin/mineflayer-compat.cjs mocha --version 26.4 --base ../before/evidence.json --candidate ../after/evidence.json
 ```
 
-This command reads saved JSON. It trusts the release and grep labels you supply. It matches full titles within each run and reports existing failures separately. Gaps in the candidate’s filtered coverage and new failures exit 1. Missing evidence, duplicate titles, pending tests, failed hooks or passes after retry make the result incomplete (2). A final failure after retries remains a failure. A passing comparison (0) can still show a continuing failure. Passing-only duration data cannot establish which tests ran.
+The CLI trusts the version and grep labels in your JSON. Use the same suite and set of filters on both sides. It compares full titles within each run. Missing evidence, duplicate titles, pending tests, failed hooks or passes after retry make the result incomplete (2). A final failure after retries remains a failure.
+
+For complete evidence, a candidate title missed by all supplied filters, a regression or a failure without a baseline gives exit 1. A paired comparison can exit 0 while a failure continues. Passing-only duration data cannot establish which tests ran.
+
+## Evaluate an independent review
+
+Give a reviewer only the allowed inputs and the task. Keep the known behaviors with a separate assessor. After the review, use the [evaluation guide](../docs/discovery.md) to score confirmed findings and unresolved claims. The [historical model trials](../docs/model-evaluation.md) used guided questions and separate hands-on tasks.
 
 ## What a useful answer looks like
 
-> In the saved vanilla 26.4 runs, the bot’s pinned setup and loader #476 with its intended data #1359 both passed 13/13. Only the deliberate swap to parent #1358 failed. The client showed a bottle in slot 9 while the server kept it in slot 0, and a main-hand swing appeared as off-hand. These captures cover one bot and protocol revision.
+> In the [saved vanilla 26.4 runs](README.md#vanilla-264-demo-inputs), the bot’s pinned setup and loader #476 with its intended data #1359 both passed 13/13. Only the [deliberate swap to parent #1358](live/loader-476-parent-1358-26.4.json) failed. The client showed a potion in slot 9 while the server kept it in slot 0, and a main-hand swing appeared as off-hand. These captures cover one bot and protocol revision.
 >
 > Verified by [mineflayer-compat v1.2.0](https://github.com/VasilisDragon/mineflayer-compat/tree/v1.2.0) · saved vanilla results
 
@@ -210,7 +222,7 @@ If asked for a PR draft, follow the [credit and disclosure guidance](../AGENTS.m
 
 ### Replay the example offline
 
-Use Node 24+ and install once with `npm ci --ignore-scripts` in the CLI directory. For the three saved vanilla runs, the [bot and protocol pins](README.md#vanilla-264-demo-inputs) stayed fixed. Both overrides used loader `178cb46` regenerated with their respective data trees. The two comparisons below need no server or GitHub access after installation.
+Use Node.js 24 or newer and run `npm ci --ignore-scripts --no-audit --no-fund` once in the CLI directory. The three saved `vanilla-v3` runs share the same [bot and protocol pins](README.md#vanilla-264-demo-inputs). Both overrides used loader `178cb46` regenerated with their respective data trees. The comparisons below need no server or GitHub access after installation. For a [fresh comparison](README.md#capture-a-fresh-comparison), recapture both sides with matching suites.
 
 | Saved capture | Loader and data | Vanilla 26.4 |
 | --- | --- | --- |

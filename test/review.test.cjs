@@ -82,7 +82,7 @@ test('the saved vanilla example attributes both regressions to the diagnostic su
   const summary = readFileSync(join(out, 'summary.md'), 'utf8')
   const html = readFileSync(join(out, 'index.html'), 'utf8').split('<script')[0]
   const { name, version, homepage } = require('../package.json')
-  const release = homepage + '/tree/v' + version
+  const release = version.includes('-dev.') ? homepage : homepage + '/tree/v' + version
   assert.equal(r.toolVersion, version)
   assert.equal(r.toolName, name)
   assert.equal(r.toolUrl, release)

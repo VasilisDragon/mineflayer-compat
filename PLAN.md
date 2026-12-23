@@ -1,28 +1,21 @@
-# From a version update to a reviewable result
+# Reviewing a version update
 
-**The question for a reviewer** is whether a proposed combination of revisions changes how a real bot behaves. A new protocol number alone says little about opening a chest, interpreting a hand animation or moving an item.
+A maintainer needs to know which changes belong together, what a bot does differently and what remains uncertain. The same release can touch several repositories. Work from the behavior a user should see and keep the exact revisions with the observations.
 
 ## Working today
 
-1. Select a trusted checkout or supply repository revisions for the offline checks. Keep the source hashes with the result.
-2. Exercise the loader, registry, data consumers, packet codecs and bot listeners. The offline demo uses known inputs and synthetic packets.
-3. For live verification, supply a trusted local installation and vanilla jar. The full suite uses a second client to observe the actor. The focused speed suite compares one bot's first step with the server's speed attribute.
-4. Compare equivalent runs by check name. Keep existing failures visible and flag incomplete runs. Inspect the live data loaded by each consumer before assigning a cause.
-5. Run [a review](examples/automation.md) to generate an offline report and export only the tasks that need investigation. An [optional manual workflow](examples/actions/README.md) compares two data revisions outside the upstream repositories.
-6. Use the [local verification loop](examples/loop/README.md) to try edits in separate workspaces. Replay each patch and then compatible combinations. Inspect the remaining failures and decide whether any change should go upstream.
+1. [Scan a version or a target PR](examples/requests.md#one-request). Compare the bot's current loader pin, the proposed loader and its data revision. Use `classify` for metadata only. Confirm the scope before drawing conclusions about related PRs.
+2. Check static test selection and [compare actual Mocha runs](examples/requests.md#compare-actual-mocha-runs) when available. A green job alone cannot identify the tests it ran.
+3. Use [synthetic checks](README.md#check-a-mineflayer-checkout) to narrow the difference. A [trusted installed app](README.md#test-a-trusted-installation) can load different package copies. Verify gameplay separately on [vanilla](README.md#verify-on-vanilla).
+4. [Compare matching suites](examples/automation.md) and inspect the actual changes, including failures present on both sides. The [local loop](examples/loop/README.md) replays a proposed edit in a fresh copy before testing compatible combinations.
+5. Share the observed behavior, revisions, unresolved questions and [scoped credit line](README.md#sharing-results). Leave priorities and merge decisions with maintainers.
 
-The [26.4 example](examples/README.md) compares a bot’s pinned dependencies with the intended update and a deliberately substituted parent. The viewer presents those saved observations. It does not run projects or upload data.
+The [saved 26.4 example](examples/README.md) and [integration report](reports/26.4/README.md) show different stages of the checks. A maintainer can also run a [manual comparison on a fork](examples/actions/README.md). No upstream workflow changes are required.
 
-## First external trial
+## What to measure next
 
-Ask one maintainer to pick a version update they already plan to review. Run it outside their repository, changing one input at a time. Return a short table of changed behavior with a command and the underlying observations. Record whether they could reproduce it and whether the result changed their next action.
+The [model trials](docs/model-evaluation.md) measured how well readers used reports. A full score on known questions leaves room for other findings. The [independent assessment](docs/discovery.md) records those separately.
 
-## Possible integration after that trial
+For a maintainer trial, choose a real update before reviewing its outcome. Give independent reviewers the same task, revisions and time budget. Compare ordinary review with a review assisted by these reports. Record which findings another person could reproduce, false alarms, unresolved questions, minutes spent checking claims and whether the evidence changed the next action. Keep setup failures in the results.
 
-- Make the checkout comparison an optional job on a personal fork. Save a Markdown summary and the complete JSON pair. Keep local live tests for trusted revisions.
-- Try one more release before expanding the matrix. Establish the expected packet and world behavior first. Include a deliberate failing control.
-- If maintainers want the output, offer a caller-owned workflow with no merge, comment or release permissions. Keep the report advisory until repeated runs can distinguish environmental failures from behavior changes.
-
-## Limits
-
-The checker cannot establish full support for a Minecraft version, decide whether a change should merge, or cover all server implementations. Unknown inputs, missing prerequisites and incomplete runs require investigation. The local loop requires no repository write access or hosted service.
+Review time saved and the value of grouping reports by issue across repositories remain open questions. Current grouping follows selected PR relationships, matching job errors and named checks. It cannot deduce every related issue, certify release readiness or determine which architecture to adopt.

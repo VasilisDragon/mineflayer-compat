@@ -1,0 +1,18 @@
+{
+  "inputId": "97656a8b92075033eb685a0a353f7f3dd610da3d61c0fa025bf38baa1ca9ea5a",
+  "assessor": "capture-check",
+  "decisions": [
+    {
+      "id": "f1",
+      "status": "known",
+      "issue": "swing-hand",
+      "evidence": "compare, Empty main-hand swing. Identical bytes 7c01000106 yielded main_hand with #1359 and off_hand with #1358."
+    },
+    {
+      "id": "f2",
+      "status": "known",
+      "issue": "potion-slot",
+      "evidence": "compare, Water potion shift-click. Client and vanilla agreed on slot 9 with #1359. Vanilla kept the item in slot 0 with #1358."
+    }
+  ]
+}

@@ -1,111 +1,126 @@
 # mineflayer-compat
 
-Find out which Mineflayer, loader and data revisions belong together, what changed for the bot, and which tests CI might miss. Run locally with Node.js 24 or newer. The CLI uses deterministic checks. An AI agent is optional.
+Check how a Mineflayer change behaves with the loader, data and other packages it actually uses. A review can span several PrismarineJS repositories. The report shows the revisions checked, what changed for the bot and what still needs a test.
 
-**[26.4 integration results](reports/26.4/README.md)** · [Saved 26.4 comparison](docs/index.html) · [Example requests](examples/requests.md) · [Source](https://github.com/VasilisDragon/mineflayer-compat)
+The code is free to use and adapt under the [MIT license](LICENSE). You can run one check, reuse part of it in your own tests or work entirely from the saved results. The CLI runs locally without an AI service. It never posts to GitHub.
 
-Download the source and open `docs/index.html` locally to see the evidence without installing anything. For the commands below, start in the extracted project folder.
+**[Read the Java 26.4 results](reports/26.4/README.md)** · [Try the saved comparison](#get-a-review-in-one-command) · [Review a PR](#scan-open-pull-requests) · [Model results](#model-evaluation) · [Score a review](docs/discovery.md)
 
 ## What local checks caught
 
-- [All 18 gameplay tests for 26.4](https://github.com/PrismarineJS/mineflayer/pull/4263#issuecomment-7858684749) passed unfiltered, but none of the 29 CI filters selected them locally. Adding a missing `v` to the suite title let all 18 run and pass with `-g "26.4v"`.
-- [A bot crashed on join in vanilla 1.20.4](https://github.com/PrismarineJS/mineflayer/pull/3950#issuecomment-7870522124) because the movement speed attribute arrived as `prop.name`. With the same physics revision and a local `prop.key ?? prop.name` fallback, the bot joined and passed all seven speed checks.
+- **A gap in test selection.** [All 18 gameplay tests for 26.4](https://github.com/PrismarineJS/mineflayer/pull/4263#issuecomment-7858684749) passed unfiltered, but none of 29 workflow filters selected them locally. Adding a missing `v` to the suite title let all 18 run with `-g "26.4v"`. Static matching alone cannot tell you what ran on hosted CI.
+- **A crash on join.** [On vanilla 1.20.4](https://github.com/PrismarineJS/mineflayer/pull/3950#issuecomment-7870522124), the movement speed attribute arrived as `prop.name`. With the same physics revision and a local `prop.key ?? prop.name` fallback, the bot joined and passed all seven speed checks.
+- **An inventory mismatch after 20 passing server checks.** A separate [local split-stack check](#test-a-trusted-installation) caught a mixed installation of `prismarine-item`. Mineflayer loaded 1.19.0 while windows loaded 1.18.0. The third right-click left the cursor empty. Aligning both to 1.19.0 restored the expected stack.
 
-Try the [offline demo](#verify-a-proposed-fix) with Node.js 24+ and Git. It replays a separate off-hand fix across four versions (**40/44 → 44/44** synthetic checks).
+## Get a review in one command
 
-## Ask your coding agent
+For a first look, download the source and open [`docs/index.html`](docs/index.html) locally. It includes the observations from three saved vanilla 26.4 runs. No installation is required to view them.
 
-Open the extracted folder containing `AGENTS.md` in a coding agent that can run terminal commands. With Node.js 24+ installed, paste this and change the version as needed.
-
-> Read ./AGENTS.md and run the open PR scan for Java 26.4. Tell me the biggest risk, what you verified, what’s still untested, and what to check next. Link the report and credit the tool for the checks it ran. Don’t change code or post anything.
-
-You can start with just the version. The [agent instructions](AGENTS.md) cover installation, discovery and verification. The scan reads public GitHub data and writes reports locally. It never posts comments, pushes changes or runs incoming PR tests. Your agent may send context to its model provider.
-
-**Reviewing a release?** Open [the dependency report](examples/requests.md#dependency-and-release-report) in the new scan directory. `release.md` shows which PR targets which branch and what the bot pins. Supply package release PRs with `--links` and `--via gh` to check published revisions and trace merged changes through the loader’s data pin. Agents can read `release.json`.
-
-**Reviewing one PR?** Paste this with the link into your coding agent.
-
-> Read ./AGENTS.md and review this PR with mineflayer-compat. Compare the requested revision with related changes. Use public CI logs and the tool’s synthetic checks. Tell me what blocks merging, what you verified and what you couldn’t test. Link the report and include its credit line. Don’t install the PR, start a server, change code or post anything.
-
-In a terminal, add `--target PR_URL` to the version scan below. This keeps discovery on. The first section of `summary.md` identifies the requested revision and any changes built on it. For a Mineflayer parent, the scan checks both bot revisions with the same proposed loader and data. Companion PRs get dependency and CI evidence only.
-
-With an existing GitHub CLI login, add `--job-logs` alongside `--via gh` to group matching failures by PR and revision. Open `release.md` for job links and gaps. [Examples for PRs, lists and local checkouts](examples/requests.md#copy-one-request).
-
-**Want a first look without GitHub?** After installing dependencies, ask “Read ./AGENTS.md and replay the included Java 26.4 captures offline. Which combination failed and why?” The included [viewer](docs/index.html) also works without installation.
-
-## Run the same scan yourself
+To reproduce the comparison, use Node.js 24+ from the project root. Run the install once. In Windows PowerShell use `npm.cmd` in place of `npm`.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
-node bin/mineflayer-compat.cjs scan --version 26.4 --via gh
+npm run review:demo
 ```
 
-Install once. In Windows PowerShell, use `npm.cmd` for the first command. Omit `--via gh` for anonymous reads if you don’t have GitHub CLI configured. Each run creates a new **`reports/scan-*/summary.md`**. Read that first. Exit 0 means no findings in scope, 1 means review a finding and 2 means incomplete. [What gets checked](examples/requests.md#one-request)
+Open **`reports/demo/index.html`**. Expect exit **1** because the matrix includes a deliberate failing control. No server starts.
 
-Discovery searches open PR titles and descriptions. If more than 40 PRs match or the required revisions are ambiguous, the scan reports incomplete evidence. Retry with [a focused list](examples/requests.md#classify-a-list) using `--links prs.txt` for the bot, loader and matching data. Both `--links` and `--pr` replace discovery. A single PR alone can leave the comparison incomplete.
+| Mineflayer #4263 setup | Passed | What changed |
+| --- | --- | --- |
+| Its pinned loader and data | 13/13 | Baseline |
+| Loader #476 and intended data #1359 | 13/13 | All tested behavior matched the baseline |
+| Loader #476 with parent #1358 substituted | 11/13 | A main-hand swing appeared as off-hand. The client showed the potion in slot 9 while vanilla kept it in slot 0. |
+
+[Inspect the inputs](examples/README.md#vanilla-264-demo-inputs). These saved `vanilla-v3` runs predate the speed checks. The [20-check integration results](reports/26.4/README.md) use different builds. Current full 26.4 runs report the 20 server checks and one local synthetic check separately.
+
+## Scan open pull requests
+
+For an active update, start with the Java version. Install dependencies as above. This command reads public GitHub data and runs synthetic checks. It does not install the PRs or run their tests.
+
+```sh
+node bin/mineflayer-compat.cjs scan --version 26.4
+```
+
+Read **`reports/scan-*/summary.md`** in the new directory. The scan searches open PR titles and descriptions, checks revision relationships and inspects test selection. A contribution without the version in its text can be missed. If discovery exceeds 40 matching PRs or the stack is ambiguous, use [a focused list](examples/requests.md#classify-a-list) containing the bot, loader and matching data.
+
+| Question | What to use |
+| --- | --- |
+| How does one PR interact with the stack? | Add `--target PR_URL`. Discovery stays on. Check the requested and selected revisions separately. Companion PRs receive metadata review only. |
+| Which PRs and dependency pins belong together? | Open `release.md` and `release.json`. Add `--via gh` with an existing GitHub CLI login for Actions and npm metadata. Supply package release PRs for [publication history](examples/requests.md#dependency-and-release-report). |
+| Which jobs failed the same way? | Add `--via gh --job-logs` to group matching errors from available public logs. Jobs with no matching evidence remain unexplained. |
+| Which tests did CI select? | `selection.json` describes static title matches. [Compare actual Mocha runs](examples/requests.md#compare-actual-mocha-runs) for observed local execution. Check hosted logs separately. |
+
+`--links FILE`, repeated `--pr URL` or `--snapshot FILE` replace discovery. Include any requested PR in the supplied scope. A snapshot scan still fetches pinned sources. Omit `--via gh` and `--job-logs` with a snapshot. For a fully offline plan use `classify` below.
 
 ## Sort a stack of PRs
 
-Try the [14-PR snapshot](examples/prs-26.4.json) offline with Node 24+. Classification works before installing dependencies.
+Try the [14-PR snapshot](examples/prs-26.4.json) with Node.js 24+. This command works offline before installing dependencies. Pick a fresh output directory.
 
 ```sh
 node bin/mineflayer-compat.cjs classify --version 26.4 --focus inventory --snapshot examples/prs-26.4.json --out reports/plan
 ```
 
-Read `reports/plan/summary.md`. The proposed loader selects data #1359. Its parent #1358 gives a separate check with the same bot and loader. The plan also identifies which installed companions to inspect, and which changes need separate verification.
+Read `reports/plan/summary.md`. The proposed loader selects data #1359. Its parent #1358 provides a diagnostic control. The plan identifies companion changes to inspect and dependencies that need separate verification. It runs no tests.
 
-For current public PrismarineJS PRs, replace `--snapshot examples/prs-26.4.json` with `--links prs.txt` and choose a new output folder. [How to supply links and use the plan](examples/requests.md#classify-a-list)
+## Ask your coding agent
 
-To try the tool without GitHub access, ask for a comparison of the included 26.4 captures. The command in [the walkthrough](examples/README.md#a-version-update-example) uses saved vanilla evidence.
+An agent with terminal access can use the [same commands](examples/requests.md#copy-one-request). Open the project folder containing [AGENTS.md](AGENTS.md). Your agent may send context to its model provider.
+
+> Read ./AGENTS.md and scan the open PRs for Java 26.4. What changed, what evidence is missing and what should I check next? Link the report and include its credit line beside the finding. Keep it local. Don’t change code or post anything.
+
+For a particular PR, include its URL. To stay offline, ask for the [saved comparison](examples/requests.md#replay-the-example-offline) instead.
+
+## Model evaluation
+
+Can someone use these reports to give a maintainer a correct answer? We tested report reading, command execution and short review replies in separate trials. These are the **guided factual scores** on the revised reports.
+
+| Java release | Opus 4.8 | Opus 5.5 | GPT-5.6 Sol |
+| --- | ---: | ---: | ---: |
+| 26.4 with dependency and release evidence | 6/6 | 6/6 | 6/6 |
+| 26.1 with installed versions | 13/18 | 18/18 | 16/18 |
+| 1.21.11 with revised release summary | 16/18 | 18/18 | 16/18 |
+
+Each 18-point result combines three related sets of six questions about one release. Opus 5.5 scored 18/18 on 1.21.11 but left the loader pin connection out of a separate short review. After a prompt explicitly asked for one line per package, all six follow-ups across the two report versions named both PR pairs and the pin.
+
+In separate first-use trials, Sol 6, 6.1 and 6.2 completed open PR scans. Sol 5.6 replayed saved captures. Fable 5.1 and 5.2 and both Opus models read an existing scan. The tasks differed, and each condition generally had one attempt. [See the full results, earlier scores, failures and grading method](docs/model-evaluation.md).
+
+**What if the checklist missed something?** The [independent discovery evaluation](docs/discovery.md) counts additional confirmed findings separately, even after a perfect score. A separate assessor checks the claims. The local `evaluate` command groups duplicate findings and keeps refuted and unresolved claims visible. The historical scores above measure answers to known questions. The [20/20 integration result](reports/26.4/README.md) counts server checks.
+
+To inspect the scoring method without installing anything, use Node.js 24+ from this source tree. The example reviewer identified both known changes in two saved captures. The assessor confirmed no additional findings. This command scores the recorded decisions offline.
+
+```sh
+node bin/mineflayer-compat.cjs evaluate --baseline examples/discovery/baseline.json --review examples/discovery/review.json --decisions examples/discovery/decisions.json
+```
 
 ## Verify a proposed fix
 
-With Node.js 24+, Git and a fresh output directory, run the offline example from this folder.
+With dependencies installed and Git available, replay a known off-hand fix in fresh local copies.
 
 ```sh
-npm ci --ignore-scripts
 npm run loop -- --plan examples/loop/demo.json --worker examples/loop/example-worker.cjs --out reports/loop-demo
 ```
 
-Open **`reports/loop-demo/index.html`**. Four synthetic off-hand failures become one task. A script applies a known edit to a copy, then the verifier replays the patch against all four releases. Expect **40/44 → 44/44**. This example uses no AI, Java or server.
+Open **`reports/loop-demo/index.html`**. Four failures become one task. The worker edits a copy and the verifier replays the patch across four releases. Expect **40/44 → 44/44** synthetic checks. [Use your own worker or review changes by hand](examples/loop/README.md).
 
-**[Use your own agent or review changes by hand](examples/loop/README.md)** · [See the example plan](examples/loop/demo.json)
+## Review installed branches
 
-## Get a review in one command
-
-After installing dependencies, try the included vanilla captures.
+Run one of these commands with your own installed Mineflayer checkouts. Use a new `--out` directory for each review to keep previous reports.
 
 ```sh
-npm run review:demo
+npm run review -- --candidate ../mineflayer --out reports/one
+npm run review -- --base ../mineflayer-base --candidate ../mineflayer --out reports/pair
 ```
 
-Open **`reports/demo/index.html`**. Expect exit 1 for the deliberate control below. This replays saved vanilla 26.4 observations. It does not start a server.
+Directory inputs run synthetic checks with the CLI's pinned consumers. Use [installed checks](#test-a-trusted-installation) to run the app's plugins or [live checks](#verify-on-vanilla) for gameplay.
 
-| Mineflayer #4263 setup | Passed | What changed |
-| --- | --- | --- |
-| Its pinned loader and data | 13/13 | Baseline |
-| Loader #476 and its intended data #1359 | 13/13 | All tested behavior matched the baseline |
-| Loader #476 with parent #1358 deliberately substituted | 11/13 | A main-hand swing appeared as off-hand. The client showed the potion in slot 9 while the server kept it in slot 0. |
-
-Only the substituted combination generated tasks. These saved runs predate the seven speed checks. [Inspect all three revisions and observations](examples/README.md#a-version-update-example).
-
-For your own installed Mineflayer checkout or two installed branches, run one of these commands from this project.
-
-```sh
-npm run review -- --candidate ../mineflayer
-npm run review -- --base ../mineflayer-base --candidate ../mineflayer
-```
-
-Open **`reports/index.html`**. Directory inputs run offline synthetic checks for reviewed versions the checkout declares. They cover the loader, registries, pinned downstream consumers and swing behavior. Use saved `live` JSON for real gameplay, including block placement, movement and inventory. A clean result applies only to the checks shown.
-
-| Reader | Output |
+| File in the output directory | What it contains |
 | --- | --- |
-| Maintainer | `index.html` opens offline. Inspect a check or download one task. |
-| CI | `summary.md` gives the verdict, totals and changed checks. |
-| Your agent | `tasks.json` groups affected releases into investigation tasks. |
-| Reproduction | `review.json` retains the queue, every check, both observations and recorded inputs. |
+| `index.html` | Offline results with downloadable tasks |
+| `summary.md` | Verdict, totals and changed checks |
+| `tasks.json` | Findings grouped by the behavior to investigate |
+| `review.json` | Both observations, source inputs and the complete list of checks |
 
-**[Use a matrix or connect your agent](examples/automation.md)** · [Optional GitHub Actions workflow](examples/actions/README.md)
+[Use a matrix](examples/automation.md) · [Optional GitHub Actions workflow](examples/actions/README.md)
 
 ## Why compare the whole installation?
 
@@ -117,9 +132,9 @@ node bin/mineflayer-compat.cjs compare --base examples/live/loader-476-parent-13
 
 Expect two fixes and eleven unchanged checks in this saved comparison. It says nothing about untested interactions.
 
-## Try it
+## Run the synthetic examples
 
-After installing dependencies, run the tests and synthetic examples.
+The full synthetic suite covers Java 1.21.4, 1.21.8, 1.21.11, 26.1 and 26.4. After installing dependencies, run these commands separately.
 
 ```sh
 npm test
@@ -141,7 +156,7 @@ Use the Mineflayer installation created by `npm ci` for this example, or replace
 node bin/mineflayer-compat.cjs check --installed ./node_modules/mineflayer --version 26.1
 ```
 
-This offline shortcut reads the local Mineflayer version list and swing listener, then checks its resolved minecraft-data loader and bundled data with the CLI's pinned consumers. It records the minecraft-protocol version for context without running that package. A pass here can miss an older copy of minecraft-data nested under the app's registry.
+On the locked dependencies, expect one continuing off-hand mismatch on 26.1. This offline shortcut reads the local Mineflayer version list and swing listener, then checks its resolved minecraft-data loader and bundled data with the CLI's pinned consumers. It records the minecraft-protocol version for context without running that package. A pass here can miss an older copy of minecraft-data nested under the app's registry.
 
 ### Test a trusted installation
 
@@ -202,7 +217,7 @@ The checker parses the listener registration and replays only recognized excerpt
 
 ## Verify on vanilla
 
-Supply Java 21 for the 1.20 and 1.21 releases or Java 25 for the 26.x releases, your matching unmodified server jar and a file recording your existing EULA acceptance. The runner checks the server digest, creates a temporary loopback-only world and shuts it down after testing. Use only trusted local packages with their dependencies installed. Live mode executes them.
+Use Java 17 for 1.20.4, Java 21 for 1.20.6 and the 1.21 releases, or Java 25 for 26.x. Supply your matching unmodified server jar and a file recording your existing EULA acceptance. The runner checks the server digest, creates a temporary loopback-only world and shuts it down after testing. Use only trusted local packages with their dependencies installed. Live mode executes them.
 
 ```sh
 node bin/mineflayer-compat.cjs live --version 1.21.8 --mineflayer ./node_modules/mineflayer --server-jar ./server-1.21.8.jar --eula-file ./eula.txt
@@ -220,10 +235,11 @@ Save the two runs as `before.json` and `after.json`. Compare matching suites wit
 
 For a sprint failure, compare the server value with the target first. If vanilla stayed at walking speed, check the outgoing sprint action. If vanilla applied the boost, check the client's first step for an extra multiplier. The offline scan cannot measure either behavior.
 
-The full live suite starts two bots in a fresh flat world and checks the following behaviors.
+The full live suite starts two bots in a fresh flat world. The table groups related checks.
 
 | Check | Evidence |
 |---|---|
+| Spawn and tracking | Both bots join on the expected protocol and track each other. |
 | Chunk loading | Both bots read bedrock and dirt under the player, then see vanilla place and remove a glass block overhead. This covers the spawn area. |
 | Swings | An observer compares the actor's empty-hand swing packets to Mineflayer events. Both hands run through 26.1. On 26.4 vanilla chooses the hand for an empty punch, so only the main hand is checked. |
 | Movement | One bot walks forward. Vanilla must record more than one block of travel, the observer must emit `entityMoved` for that bot and both final positions must agree with vanilla within 0.03 blocks. |
@@ -253,24 +269,30 @@ For example, on 1.21.4 the registry can select sneak actions while the serialize
 
 ## Reports
 
-Use `--format text`, `--format markdown` or `--format json`. Redirect standard output to save a report. The CLI does not post results. The source includes selected local observations. Supply your own server jar for live tests.
+The CLI supports `--format text`, `--format markdown` and `--format json`. Redirect stdout to save a single result. Use `node bin/mineflayer-compat.cjs --help` for all commands. Exit 2 takes precedence over findings. Invalid input can stop a command before any report exists.
 
-| Exit | Single run | Comparison |
-|---|---|---|
-| 0 | All executed checks passed | No new failures. Existing failures may remain. |
-| 1 | At least one compatibility mismatch | At least one regression or failure in new coverage |
-| 2 | Incomplete run, setup error or invalid input | Incomplete or incompatible inputs, including a dropped version |
+| Command | Exit 0 | Exit 1 | Exit 2 |
+| --- | --- | --- | --- |
+| `classify` | Plan prepared | — | Plan needs evidence |
+| `scan` | No finding within scope | Requested or intended failure, or a title missed by all filters | Incomplete scan |
+| `demo`, `check`, `live` | Executed checks passed | A mismatch | Missing or invalid evidence |
+| `compare`, `review` | No new failure, existing failures can remain | A regression, failure in new coverage or failure without a base | Incompatible or incomplete inputs |
+| `mocha` | No new failure or selection gap | Missed title or new failure | Incomplete test evidence |
+| `loop`, `verify` | No new work or changes verified | Pending or rejected changes | Verification incomplete |
+| `evaluate` | Assessment complete | — | Provisional assessment or invalid input |
 
-Exit 2 takes precedence over 1. Input validation errors go to stderr. For `scan`, the combined result includes CI selection and any failures on the intended combination, even if the same checks already fail on the bot pin. A deliberately substituted parent is diagnostic only. A changed failure description in an ordinary `review` is advisory. Compare the observations before attributing a new cause.
+A scan can flag a failure on the intended combination even if the bot pin already failed. The nested comparison can then exit 0. The deliberately substituted parent is diagnostic. Open `release.md` for PR conflicts and CI failures even when a scan exits 0. Null counts mean the tool could not measure selection. A measured zero means it could.
 
 ## Sharing results
 
-Copy the report’s credit line into the PR description or comment next to the results. JSON reports and individual tasks include the same ready-to-paste line as `creditMarkdown`, alongside `toolName`, `toolVersion` and `toolUrl`. Text, Markdown and HTML reports show it automatically.
+Include the report’s `creditMarkdown` once beside the observation in each reply, handoff or PR comment that uses it. Keep the version and scope intact. Link the supporting report or shareable inputs so another reviewer can check the claim. For example, a replay with v1.2.0 produced this result.
 
+> On [the saved vanilla 26.4 runs](examples/README.md#vanilla-264-demo-inputs), swapping data #1359 for #1358 under loader #476 changed the swing hand and left the client and server disagreeing about the potion slot.
+>
 > Verified by [mineflayer-compat v1.2.0](https://github.com/VasilisDragon/mineflayer-compat/tree/v1.2.0) · saved vanilla results
 
-“Verified by” identifies the checks or comparison, including any failures. Plans and incomplete runs get a neutral “Report generated by” line. Keep independent testing separate. The [agent guide](AGENTS.md#return-the-decision) covers drafts and handoffs. Nothing is posted automatically.
+“Verified by” covers the recorded checks, including failures. The line alone cannot verify a diagnosis, an entire reply or a merge recommendation. Label independent tests and hypotheses separately. Plans, incomplete runs and scores based on supplied decisions use “Report generated by”. JSON also records `toolName`, `toolVersion` and `toolUrl`. Development builds link to the project, so include the revision and any local changes needed for a rerun. [Guidance for agents](AGENTS.md#return-the-decision)
 
 ## License
 
-[MIT](LICENSE). See [NOTICE.md](NOTICE.md) for the Mineflayer listener excerpts.
+[MIT](LICENSE). Keep the applicable copyright and license notices when redistributing the software. [NOTICE.md](NOTICE.md) covers the Mineflayer listener excerpts.

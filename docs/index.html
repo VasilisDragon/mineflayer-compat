@@ -71,9 +71,9 @@ code{font-family:var(--mono)}
 <small>SAVED VANILLA RUNS</small>
 </div></header>
 <main class="wrap">
-<div class="label">Java Edition 26.4 · Mineflayer #4263</div>
+<div class="label">Java Edition 26.4 · Mineflayer #4263 · vanilla-v3</div>
 <h1>Loader #476 passed with data #1359</h1>
-<p class="lede">Only the control failed. We kept loader #476 and deliberately swapped #1359 for its parent, #1358. The bot read a main-hand swing as off-hand and showed a potion in slot 9 while vanilla kept it in slot 0.</p>
+<p class="lede">The pinned installation and the intended pair passed all 13 checks. When we kept loader #476 and substituted parent #1358 for #1359, the bot read a main-hand swing as off-hand and showed a potion in slot 9 while vanilla kept it in slot 0.</p>
 <noscript>Enable JavaScript to inspect and download the three saved runs offline.</noscript>
 <section class="grid" id="runs" aria-label="Saved runs"></section>
 <div class="sub flex">
@@ -89,9 +89,10 @@ code{font-family:var(--mono)}
 <details>
   <summary>Source fingerprints and test scope</summary>
   <p>All three saved runs used Mineflayer #4263 at <code>9257eb2</code> and minecraft-protocol at <code>28a372c</code> on protocol 778. The vanilla-v3 suite checked only the main hand for empty swings on 26.4.</p>
+  <p>These captures predate the seven speed checks in the separate 20-check integration report under <code>reports/26.4/</code>. The later <code>vanilla-v5</code> suite also tests stack splitting with local synthetic clicks. Compare downloads with other <code>vanilla-v3</code> captures for the same release.</p>
   <p>The pinned installation used loader <code>e8c58c8</code> with bundled data #1359 (<code>a2dc0ae</code>). Both overrides used loader #476 (<code>178cb46</code>), regenerated with either its intended data #1359 or the substituted parent #1358 (<code>0ef6b67</code>).</p>
   <p>Vanilla server SHA-1 <code id="jar"></code></p>
-  <p>Each JSON download includes the original observations and source fingerprints. Its credit line identifies the comparison of these saved runs. This viewer works offline and never starts a server.</p>
+  <p>This viewer works offline and never starts a server. Each JSON download includes the recorded observations and source fingerprints. Keep the credit line with shared results. It identifies the tool version used to compare the saved runs.</p>
 </details>
 </main>
 <script type="application/json" id="data">

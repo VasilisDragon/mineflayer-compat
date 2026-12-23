@@ -1,7 +1,17 @@
 # Compare two minecraft-data revisions on a fork
 
-Copy [review.yml](review.yml) to `.github/workflows/review.yml` on the default branch of your own CLI repository. From **Actions → Compare Minecraft data → Run workflow**, select that branch and a Java version. Enter positive PR numbers without `#` or full 40-character commit SHAs from the indicated PrismarineJS repositories. Leave the loader blank for the CLI's locked npm version.
+Copy [review.yml](review.yml) to `.github/workflows/review.yml` on your fork's default branch. Choose **Actions → Compare Minecraft data → Run workflow**. Select the default branch. The job skips other branches.
 
-The job resolves PR heads once, holds Mineflayer and the loader fixed and changes only minecraft-data. It checks synthetic packets with the CLI's reviewed code and pinned consumers. It never checks out a supplied revision, starts a server or posts to a PR. Public GitHub lookups need no extra token. Use SHAs to rerun exact revisions or avoid PR lookup rate limits.
+Choose the Java release and enter a positive PR number without `#` or a full 40-character commit SHA for each revision. All repositories below belong to PrismarineJS.
 
-Read the job summary or download the artifact and open `reports/index.html`. The artifact includes both check results and the review files when available. Each check can return 1 for a mismatch. The job follows the review verdict, so an existing or fixed failure can pass. New failures exit 1. Incomplete checks or missing reports exit 2. A failed lookup leaves the reason in `status.md`.
+| Input | Source |
+| --- | --- |
+| `mineflayer` | `mineflayer` |
+| `loader` | `node-minecraft-data` or blank for the CLI's locked npm package |
+| `base`, `candidate` | Two `minecraft-data` revisions |
+
+The job resolves each PR head once. Both synthetic checks use the same Mineflayer and loader revisions and the CLI's pinned consumers. Only the data revision varies. The workflow reads public files without checking out either supplied revision, starting a server or posting to a PR. Full SHAs avoid PR lookup rate limits and allow exact reruns.
+
+Read the job summary or download `compatibility-<run ID>-<attempt>`. Open `reports/index.html` for the [review verdict](../automation.md#route-the-result). The artifact also keeps `base.json`, `candidate.json` and `status.md` when available.
+
+An individual check can exit 1 while the job passes. Compare the three exit codes in `status.md`. Only a new failure makes the review exit 1. Incomplete checks, missing reports or a failed PR lookup exit 2. If the artifact is missing, check the workflow log.

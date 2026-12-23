@@ -1,0 +1,8 @@
+{
+  "caseId": "java-26.4-loader-476-v1",
+  "scope": "Compare the saved vanilla-v3 observations with data #1359 as base and substituted #1358 as candidate. Count distinct changes to bot behavior.",
+  "known": [
+    { "id": "swing-hand", "behavior": "An empty main-hand swing is reported as off-hand." },
+    { "id": "potion-slot", "behavior": "After shift-click the client reports slot 9 while vanilla keeps the potion in slot 0." }
+  ]
+}

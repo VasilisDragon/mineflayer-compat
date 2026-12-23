@@ -1,0 +1,16 @@
+{
+  "caseId": "java-26.4-loader-476-v1",
+  "reviewer": "reader-a",
+  "findings": [
+    {
+      "id": "f1",
+      "claim": "An empty main-hand swing now produces an off-hand swing event.",
+      "evidence": "For the same swing bytes 7c01000106, the base reported entitySwingArm(main_hand) and the candidate reported entitySwingArm(off_hand). The recorded swing_animation value changed from 0 to main_hand."
+    },
+    {
+      "id": "f2",
+      "claim": "After shift-clicking a water potion, the client and vanilla server now disagree about its slot.",
+      "evidence": "Both reported the expected slot 9 in the base. In the candidate, the client reported slot 9 and vanilla reported slot 0. The candidate also reported “Cannot read properties of undefined (reading 'minecraft:potion')” during this check."
+    }
+  ]
+}

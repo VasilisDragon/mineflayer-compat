@@ -1,10 +1,12 @@
 # Mineflayer Java 26.4 · local integration results
 
-[Mineflayer #4261](https://github.com/PrismarineJS/mineflayer/pull/4261) · Java 26.4 · protocol 778 · December 19–20, 2026 UTC. All results below are local. The Actions links point to the original jobs. Support for 26.4.1 remains unverified.
+[Mineflayer #4261](https://github.com/PrismarineJS/mineflayer/pull/4261) · Java 26.4 · protocol 778 · December 19–20, 2026 UTC. These local results cover the revisions below. The Actions links point to the original jobs. This study did not test 26.4.1.
 
-The original Mineflayer [#4263](https://github.com/PrismarineJS/mineflayer/pull/4263) dependencies passed **15 of 20 live checks** on both vanilla and Paper. The combined build reached **20 of 20 on each** with the movement PRs and a local swing correction. The upstream CI and package release checks remain open.
+The original Mineflayer [#4263](https://github.com/PrismarineJS/mineflayer/pull/4263) dependencies passed **15 of 20 live checks** on both vanilla and Paper. All five failures involved speed. Combining the PRs introduced a main-hand swing failure. With both movement changes and a local swing correction, the combined build passed **20 of 20 on each server**. Upstream CI and published packages need separate checks.
 
 [Results JSON](results.json) · [Revisions](#revisions) · [Live checks](#live-264-checks) · [Remaining checks](#what-still-needs-review) · [How to run](#running-the-checks)
+
+The [offline viewer](../../docs/index.html) shows an earlier [three-way comparison](../../examples/README.md#vanilla-264-demo-inputs). Its pinned installation passed 13/13. The suite here adds seven speed and movement attribute checks, of which the original pins passed two. The [stack-splitting test](#why-the-dependency-versions-matter) below ran separately.
 
 ## Why the dependency versions matter
 
@@ -36,7 +38,7 @@ For the data merge I kept `dataPaths.json` from [#1359](https://github.com/Prism
 
 ## Live 26.4 checks
 
-Each stage used a fresh local world. Vanilla and Paper 26.4 build 71 ALPHA without plugins had identical outcomes wherever both ran. The [#3950](https://github.com/PrismarineJS/mineflayer/pull/3950)-only step ran on vanilla. The combined column includes Mineflayer master, the reconciled loader and data, and the protocol, chunk, item, windows and physics PRs listed above. Each subsequent column adds one change to the previous column.
+Each stage used a fresh local world. Vanilla and Paper 26.4 build 71 ALPHA without gameplay plugins had identical outcomes wherever both ran. The [#3950](https://github.com/PrismarineJS/mineflayer/pull/3950)-only step ran on vanilla. The combined column includes Mineflayer master, the reconciled loader and data, and the protocol, chunk, item, windows and physics PRs listed above. Each subsequent column adds one change to the previous column.
 
 | Check | [#4263](https://github.com/PrismarineJS/mineflayer/pull/4263) pins | Combined PRs | + [#3950](https://github.com/PrismarineJS/mineflayer/pull/3950), vanilla only | + physics [#168](https://github.com/PrismarineJS/prismarine-physics/pull/168) | + local swing fix |
 | --- | --- | --- | --- | --- | --- |
@@ -76,11 +78,20 @@ Each stage used a fresh local world. Vanilla and Paper 26.4 build 71 ALPHA witho
 
 ## Running the checks
 
-[PR scan](https://github.com/VasilisDragon/mineflayer-compat/blob/v1.2.0/README.md#L36-L46) and [vanilla setup](https://github.com/VasilisDragon/mineflayer-compat/blob/v1.1.0/README.md#L172-L182) are separate. The scan reads open PRs, so results can change. For vanilla, use Java 25, a matching server jar, your existing EULA file and a trusted local install with the chosen dependencies. Run the scan with v1.2.0. The original live runs used v1.1.0. Substitute the paths to your own installed build, server and EULA file. The scan alone does not build or run this combination.
+Install dependencies from the tool directory with Node.js 24 or newer and `npm ci --ignore-scripts --no-audit --no-fund`. Repeat that step in each checkout if using both historical versions.
+
+**Inspect open PRs.** The [v1.2.0 scan](https://github.com/VasilisDragon/mineflayer-compat/blob/v1.2.0/README.md#L36-L46) uses current GitHub data, so results can change. Use the command below with an existing GitHub CLI login or omit both flags after `26.4` for anonymous reads. The scan does not assemble the combined build or start a server.
 
 ```sh
 node bin/mineflayer-compat.cjs scan --version 26.4 --via gh --job-logs
-node bin/mineflayer-compat.cjs live --version 26.4 --mineflayer ./node_modules/mineflayer --server-jar ./server-26.4.jar --eula-file ./eula.txt
 ```
 
-Verified by [mineflayer-compat v1.1.0](https://github.com/VasilisDragon/mineflayer-compat/tree/v1.1.0) for live checks with a separate local launcher for Paper. [v1.2.0](https://github.com/VasilisDragon/mineflayer-compat/tree/v1.2.0) for PR discovery and follow-up verification. The 20 live observations exclude synthetic tests. Package suites, the generator replay and the Paper join experiment ran independently.
+**Test an installed build.** The original 20 checks used [v1.1.0](https://github.com/VasilisDragon/mineflayer-compat/blob/v1.1.0/README.md#L172-L182) (`vanilla-v4`). Use Java 25, the official 26.4 server jar, your existing EULA acceptance file and a trusted Mineflayer installation with the [chosen revisions](#revisions) already applied. Replace the paths below. The CLI checks the vanilla jar and executes the installed code. Paper required a separate launcher.
+
+```sh
+node bin/mineflayer-compat.cjs live --version 26.4 --mineflayer ../app/node_modules/mineflayer --server-jar ./server-26.4.jar --eula-file ./eula.txt --format json > vanilla-26.4.json
+```
+
+The [v1.2.0 full run](https://github.com/VasilisDragon/mineflayer-compat/blob/v1.2.0/README.md#verify-on-vanilla) uses `vanilla-v5` for 26.4. It reports 20 server checks plus one synthetic split-stack check. Save both sides with the same suite before comparing. [Results JSON](results.json) summarizes this experiment. Use individual captures like `vanilla-26.4.json` as inputs to `compare` or `review`.
+
+Verified by [mineflayer-compat v1.1.0](https://github.com/VasilisDragon/mineflayer-compat/tree/v1.1.0) for live checks with a separate local launcher for Paper. [v1.2.0](https://github.com/VasilisDragon/mineflayer-compat/tree/v1.2.0) for PR discovery and follow-up verification. Package suites, the generator replay and the Paper join experiment ran independently.

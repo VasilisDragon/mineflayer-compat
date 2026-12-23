@@ -5,7 +5,7 @@ const { spawnSync } = require('node:child_process')
 const { test } = require('node:test')
 const { main } = require('../lib/cli.cjs')
 const { name, version, homepage } = require('../package.json')
-const release = homepage + '/tree/v' + version
+const release = version.includes('-dev.') ? homepage : homepage + '/tree/v' + version
 
 async function invoke (args, checks = [{ name: 'Registry', status: 'pass' }]) {
   const result = { stdout: '', stderr: '' }

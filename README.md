@@ -4,7 +4,18 @@ Check how a Mineflayer change behaves with the loader, data and other packages i
 
 The code is free to use and adapt under the [MIT license](LICENSE). You can run one check, reuse part of it in your own tests or work entirely from the saved results. The CLI runs locally without an AI service. It never posts to GitHub.
 
-**[Read the Java 26.4 results](reports/26.4/README.md)** · [Try the saved comparison](#get-a-review-in-one-command) · [Review a PR](#scan-open-pull-requests) · [Model results](#model-evaluation) · [Score a review](docs/discovery.md)
+## Where should I start?
+
+**For a first look, download the source and open [docs/index.html](docs/index.html) locally.** It shows three saved vanilla Java 26.4 runs. No installation is required. Look for the setup where the client and server disagree about which slot holds the potion.
+
+| I want to… | Start here | What to expect |
+| --- | --- | --- |
+| Replay the comparison offline | [Replay the saved comparison](#get-a-review-in-one-command) | After setup, the demo reads saved results. Exit code 1 is expected because one setup deliberately uses mismatched data. |
+| Decide which PRs belong together | [Sort the example stack](#sort-a-stack-of-prs) | Node.js 24+ reads a local snapshot and proposes a plan. No dependencies to install. No tests run. |
+| Review open PRs for a Java release | [Scan open pull requests](#scan-open-pull-requests) | Reads public GitHub data and runs synthetic checks. It skips the PRs’ own test suites. |
+| Compare two local checkouts | [Review installed branches](#review-installed-branches) | Runs synthetic checks with pinned consumers. For actual gameplay, see [Verify on vanilla](#verify-on-vanilla). |
+
+[Java 26.4 results](reports/26.4/README.md) · [Model results](#model-evaluation) · [Score a review](docs/discovery.md)
 
 ## What local checks caught
 
@@ -13,8 +24,6 @@ The code is free to use and adapt under the [MIT license](LICENSE). You can run 
 - **An inventory mismatch after 20 passing server checks.** A separate [local split-stack check](#test-a-trusted-installation) caught a mixed installation of `prismarine-item`. Mineflayer loaded 1.19.0 while windows loaded 1.18.0. The third right-click left the cursor empty. Aligning both to 1.19.0 restored the expected stack.
 
 ## Get a review in one command
-
-For a first look, download the source and open [`docs/index.html`](docs/index.html) locally. It includes the observations from three saved vanilla 26.4 runs. No installation is required to view them.
 
 To reproduce the comparison, use Node.js 24+ from the project root. Run the install once. In Windows PowerShell use `npm.cmd` in place of `npm`.
 
